@@ -380,6 +380,139 @@ async function adminApi(request, env, url) {
   return json({ error: "Not found." }, 404);
 }
 
+
+function xmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
+  })[c]);
+}
+
+function productImageUrl(value, requestUrl) {
+  const image = String(value || "");
+  if (/^https?:\/\//i.test(image)) return image;
+  if (image.startsWith("product-images/")) return new URL("/asset?key=" + encodeURIComponent(image), requestUrl).toString();
+  return new URL("/" + image.replace(/^\/+/, ""), "https://shopliannax.com").toString();
+}
+
+function renderDescription(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.split(/\r?\n\s*\r?\n/)
+    .map(part => "<p>" + escapeHtml(part).replace(/\r?\n/g, "<br>") + "</p>")
+    .join("");
+}
+
+async function renderProductPage(request, env, url) {
+  const id = url.searchParams.get("id") || "";
+  if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(id)) {
+    return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
+  }
+  const catalog = await readCatalog(env);
+  const product = getProduct(catalog, id);
+  if (!product) return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
+
+  // Same-zone subrequests fetch the static layout from origin without re-entering this route.
+  const shellUrl = new URL("/product.html?__static_shell=1", url.origin);
+  const shellResponse = await fetch(new Request(shellUrl, { method: "GET", headers: { "Accept": "text/html" } }));
+  if (!shellResponse.ok) return new Response("Product page template is temporarily unavailable.", { status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  let html = await shellResponse.text();
+
+  const title = product.name + " | ShopLiannaX";
+  const description = String(product.shortDescription || product.description || product.longDescription || "Explore this digital product from ShopLiannaX.")
+    .replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+  const canonical = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
+  const images = (product.images || []).filter(Boolean).map(src => productImageUrl(src, url));
+  const schema = {
+    "@context": "https://schema.org", "@type": "Product",
+    name: product.name,
+    description: String(product.longDescription || product.description || product.shortDescription || description).replace(/https?:\/\/\S+/g, " ").slice(0, 5000),
+    sku: product.id, image: images,
+    brand: { "@type": "Brand", name: "ShopLiannaX" },
+    offers: { "@type": "Offer", url: canonical, priceCurrency: product.currency || CURRENCY, price: String(product.amount),
+      availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition" }
+  };
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(title) + "</title>");
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, '<meta name="description" content="' + escapeHtml(description) + '">');
+  html = html.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="index,follow">');
+  html = html.replace(/<meta\s+property=["']og:title["'][^>]*>/i, '<meta property="og:title" content="' + escapeHtml(title) + '">');
+  html = html.replace(/<meta\s+property=["']og:description["'][^>]*>/i, '<meta property="og:description" content="' + escapeHtml(description) + '">');
+  html = html.replace(/<meta\s+name=["']twitter:title["'][^>]*>/i, '<meta name="twitter:title" content="' + escapeHtml(title) + '">');
+  html = html.replace(/<meta\s+name=["']twitter:description["'][^>]*>/i, '<meta name="twitter:description" content="' + escapeHtml(description) + '">');
+  const canonicalTag = '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
+  if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+  else html = html.replace("</head>", canonicalTag + "\n</head>");
+
+  const imageMarkup = images.length
+    ? images.map((src, i) => '<div class="card-gallery-image-wrapper" style="display:' + (i === 0 ? "block" : "none") + '"><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(product.name) + ' preview ' + (i + 1) + '" loading="' + (i === 0 ? "eager" : "lazy") + '"></div>').join("")
+    : '<div class="card-gallery-image-wrapper placeholder-visible" style="display:block"></div>';
+  const summary = product.shortDescription && product.shortDescription !== (product.longDescription || product.description)
+    ? '<p class="description product-summary">' + escapeHtml(product.shortDescription) + '</p>' : "";
+  const productMarkup = '<div class="card" data-server-rendered="true"><div class="card-gallery" id="dynamic-product-gallery"><div class="card-gallery-images">' + imageMarkup +
+    '</div><div class="card-gallery-nav"><button type="button" onclick="changeImage(-1,\\'dynamic-product-gallery\\')">←</button><button type="button" onclick="changeImage(1,\\'dynamic-product-gallery\\')">→</button></div></div>' +
+    '<div class="card-content"><h1>' + escapeHtml(product.name) + '</h1><div class="price price-top">
+  const key = new URL(request.url).searchParams.get("key") || "";
+  if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
+  const object = await env.produse.get(key);
+  if (!object) return new Response("Not found.", { status: 404 });
+  const headers = new Headers(object.httpMetadata);
+  headers.set("Cache-Control", "public, max-age=3600");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(object.body, { headers });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders(request, env) });
+    try {
+      if (url.pathname.startsWith("/admin/")) return withCors(await adminApi(request, env, url), request, env);
+      if (request.method === "GET" && url.pathname === "/product.html" && !url.searchParams.has("__static_shell")) return await renderProductPage(request, env, url);
+      if (request.method === "GET" && url.pathname === "/sitemap.xml") return await renderDynamicSitemap(request, env);
+      if (url.pathname === "/catalog" && request.method === "GET") {
+        const catalog = await readCatalog(env);
+        const products = catalog.products
+          .filter(p => p && p.active)
+          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+          }));
+        return withCors(json({ products }), request, env);
+      }
+      if (url.pathname === "/asset" && request.method === "GET") return publicAsset(request, env);
+      if (request.method === "GET" && url.pathname === "/") {
+        const catalog = await readCatalog(env);
+        const product = getProduct(catalog, url.searchParams.get("product"));
+        return product ? checkoutHtml(env, product) : new Response("Product not found.", { status: 404 });
+      }
+      if (request.method === "POST" && url.pathname === "/create-pp-order") return await createOrder(request, env);
+      if (request.method === "POST" && url.pathname === "/verify-pp") return await verifyOrder(request, env);
+      if (request.method === "GET" && url.pathname === "/download") return await downloadFile(request, env);
+      return new Response("Not found.", { status: 404 });
+    } catch (error) {
+      console.error("Worker error:", error);
+      return json({ error: error.message || "Server error." }, 500);
+    }
+  }
+}; + escapeHtml(product.amount) +
+    '</div><a href="#" class="buy-btn buy-btn-top" onclick="event.preventDefault();openCheckout(\\'' + escapeHtml(product.id) + '\\')">BUY NOW</a>' +
+    summary + '<div class="description">' + renderDescription(product.longDescription || product.description || product.shortDescription) + '</div></div></div>';
+  html = html.replace(/(<section\b[^>]*id=["']dynamicProductDetail["'][^>]*>)[\s\S]*?(<\/section>)/i, "$1" + productMarkup + "$2");
+  html = html.replace("</head>", '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script>\n</head>");
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300", "X-Content-Type-Options": "nosniff" } });
+}
+
+async function renderDynamicSitemap(request, env) {
+  const catalog = await readCatalog(env);
+  const staticPaths = ["/", "/products.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
+  const urls = staticPaths.map(path => "<url><loc>" + xmlEscape(new URL(path, "https://shopliannax.com").toString()) + "</loc></url>");
+  for (const product of catalog.products.filter(p => p && p.active)) {
+    const loc = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
+    urls.push("<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0, 10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>");
+  }
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>";
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" } });
+}
+
 async function publicAsset(request, env) {
   const key = new URL(request.url).searchParams.get("key") || "";
   if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
