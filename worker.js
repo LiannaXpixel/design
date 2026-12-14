@@ -411,9 +411,10 @@ async function renderProductPage(request, env, url) {
   const product = getProduct(catalog, id);
   if (!product) return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
 
-  // Same-zone subrequests fetch the static layout from origin without re-entering this route.
-  const shellUrl = new URL("/product.html?__static_shell=1", url.origin);
-  const shellResponse = await fetch(new Request(shellUrl, { method: "GET", headers: { "Accept": "text/html" } }));
+  // Fetch the static product-page layout directly from the repository.
+  // This avoids requesting /product.html on the shop domain, which could re-enter this Worker route.
+  const shellUrl = "https://raw.githubusercontent.com/LiannaXpixel/design/main/product.html";
+  const shellResponse = await fetch(shellUrl, { method: "GET", headers: { "Accept": "text/html" } });
   if (!shellResponse.ok) return new Response("Product page template is temporarily unavailable.", { status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   let html = await shellResponse.text();
 
