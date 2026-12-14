@@ -496,6 +496,12 @@ export default {
           }));
         return withCors(json({ products }), request, env);
       }
+      if (request.method === "GET" && url.pathname === "/product.html" && url.searchParams.get("__static_shell") !== "1") {
+        return await renderProductPage(request, env, url);
+      }
+      if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+        return await renderDynamicSitemap(request, env);
+      }
       if (url.pathname === "/asset" && request.method === "GET") return publicAsset(request, env);
       if (request.method === "GET" && url.pathname === "/") {
         const catalog = await readCatalog(env);
