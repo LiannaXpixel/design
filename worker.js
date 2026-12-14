@@ -450,50 +450,7 @@ async function renderProductPage(request, env, url) {
     ? '<p class="description product-summary">' + escapeHtml(product.shortDescription) + '</p>' : "";
   const productMarkup = '<div class="card" data-server-rendered="true"><div class="card-gallery" id="dynamic-product-gallery"><div class="card-gallery-images">' + imageMarkup +
     '</div><div class="card-gallery-nav"><button type="button" onclick="changeImage(-1,\'dynamic-product-gallery\')">←</button><button type="button" onclick="changeImage(1,\'dynamic-product-gallery\')">→</button></div></div>' +
-    '<div class="card-content"><h1>' + escapeHtml(product.name) + '</h1><div class="price price-top">
-  const key = new URL(request.url).searchParams.get("key") || "";
-  if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
-  const object = await env.produse.get(key);
-  if (!object) return new Response("Not found.", { status: 404 });
-  const headers = new Headers(object.httpMetadata);
-  headers.set("Cache-Control", "public, max-age=3600");
-  headers.set("X-Content-Type-Options", "nosniff");
-  return new Response(object.body, { headers });
-}
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders(request, env) });
-    try {
-      if (url.pathname.startsWith("/admin/")) return withCors(await adminApi(request, env, url), request, env);
-      if (request.method === "GET" && url.pathname === "/product.html" && !url.searchParams.has("__static_shell")) return await renderProductPage(request, env, url);
-      if (request.method === "GET" && url.pathname === "/sitemap.xml") return await renderDynamicSitemap(request, env);
-      if (url.pathname === "/catalog" && request.method === "GET") {
-        const catalog = await readCatalog(env);
-        const products = catalog.products
-          .filter(p => p && p.active)
-          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
-            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
-          }));
-        return withCors(json({ products }), request, env);
-      }
-      if (url.pathname === "/asset" && request.method === "GET") return publicAsset(request, env);
-      if (request.method === "GET" && url.pathname === "/") {
-        const catalog = await readCatalog(env);
-        const product = getProduct(catalog, url.searchParams.get("product"));
-        return product ? checkoutHtml(env, product) : new Response("Product not found.", { status: 404 });
-      }
-      if (request.method === "POST" && url.pathname === "/create-pp-order") return await createOrder(request, env);
-      if (request.method === "POST" && url.pathname === "/verify-pp") return await verifyOrder(request, env);
-      if (request.method === "GET" && url.pathname === "/download") return await downloadFile(request, env);
-      return new Response("Not found.", { status: 404 });
-    } catch (error) {
-      console.error("Worker error:", error);
-      return json({ error: error.message || "Server error." }, 500);
-    }
-  }
-}; + escapeHtml(product.amount) +
+    '<div class="card-content"><h1>' + escapeHtml(product.name) + '</h1><div class="price price-top">$' + escapeHtml(product.amount) +
     '</div><a href="#" class="buy-btn buy-btn-top" onclick="event.preventDefault();openCheckout(\'' + escapeHtml(product.id) + '\')">BUY NOW</a>' +
     summary + '<div class="description">' + renderDescription(product.longDescription || product.description || product.shortDescription) + '</div></div></div>';
   html = html.replace(/(<section\b[^>]*id=["']dynamicProductDetail["'][^>]*>)[\s\S]*?(<\/section>)/i, "$1" + productMarkup + "$2");
