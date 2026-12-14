@@ -503,7 +503,7 @@ export default {
 
 async function renderDynamicSitemap(request, env) {
   const catalog = await readCatalog(env);
-  const staticPaths = ["/", "/products.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
+  const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
   const urls = staticPaths.map(path => "<url><loc>" + xmlEscape(new URL(path, "https://shopliannax.com").toString()) + "</loc></url>");
   for (const product of catalog.products.filter(p => p && p.active)) {
     const loc = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
