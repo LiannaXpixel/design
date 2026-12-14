@@ -390,7 +390,7 @@ function xmlEscape(value) {
 function productImageUrl(value, requestUrl) {
   const image = String(value || "");
   if (/^https?:\/\//i.test(image)) return image;
-  if (image.startsWith("product-images/")) return new URL("/asset?key=" + encodeURIComponent(image), requestUrl).toString();
+  if (image.startsWith("product-images/")) return "https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=" + encodeURIComponent(image);
   return new URL("/" + image.replace(/^\/+/, ""), "https://shopliannax.com").toString();
 }
 
@@ -449,7 +449,7 @@ async function renderProductPage(request, env, url) {
   const summary = product.shortDescription && product.shortDescription !== (product.longDescription || product.description)
     ? '<p class="description product-summary">' + escapeHtml(product.shortDescription) + '</p>' : "";
   const productMarkup = '<div class="card" data-server-rendered="true"><div class="card-gallery" id="dynamic-product-gallery"><div class="card-gallery-images">' + imageMarkup +
-    '</div><div class="card-gallery-nav"><button type="button" onclick="changeImage(-1,\\'dynamic-product-gallery\\')">←</button><button type="button" onclick="changeImage(1,\\'dynamic-product-gallery\\')">→</button></div></div>' +
+    '</div><div class="card-gallery-nav"><button type="button" onclick="changeImage(-1,\'dynamic-product-gallery\')">←</button><button type="button" onclick="changeImage(1,\'dynamic-product-gallery\')">→</button></div></div>' +
     '<div class="card-content"><h1>' + escapeHtml(product.name) + '</h1><div class="price price-top">
   const key = new URL(request.url).searchParams.get("key") || "";
   if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
@@ -494,7 +494,7 @@ export default {
     }
   }
 }; + escapeHtml(product.amount) +
-    '</div><a href="#" class="buy-btn buy-btn-top" onclick="event.preventDefault();openCheckout(\\'' + escapeHtml(product.id) + '\\')">BUY NOW</a>' +
+    '</div><a href="#" class="buy-btn buy-btn-top" onclick="event.preventDefault();openCheckout(\'' + escapeHtml(product.id) + '\')">BUY NOW</a>' +
     summary + '<div class="description">' + renderDescription(product.longDescription || product.description || product.shortDescription) + '</div></div></div>';
   html = html.replace(/(<section\b[^>]*id=["']dynamicProductDetail["'][^>]*>)[\s\S]*?(<\/section>)/i, "$1" + productMarkup + "$2");
   html = html.replace("</head>", '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script>\n</head>");
