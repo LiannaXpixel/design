@@ -421,7 +421,7 @@ async function renderProductPage(request, env, url) {
   const title = product.name + " | ShopLiannaX";
   const description = String(product.shortDescription || product.description || product.longDescription || "Explore this digital product from ShopLiannaX.")
     .replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
-  const canonical = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
+  const canonical = "https://catalog.shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
   const images = (product.images || []).filter(Boolean).map(src => productImageUrl(src, url));
   const schema = {
     "@context": "https://schema.org", "@type": "Product",
@@ -464,7 +464,7 @@ async function renderDynamicSitemap(request, env) {
   const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
   const urls = staticPaths.map(path => "<url><loc>" + xmlEscape(new URL(path, "https://shopliannax.com").toString()) + "</loc></url>");
   for (const product of catalog.products.filter(p => p && p.active)) {
-    const loc = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
+    const loc = "https://catalog.shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
     urls.push("<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0, 10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>");
   }
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>";
