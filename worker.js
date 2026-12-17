@@ -332,7 +332,7 @@ async function adminLogin(request, env) {
 function githubSlug(product) {
   const base = String(product.name || product.id).normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55);
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   return (base || "product") + "-" + product.id + ".html";
 }
 function productPageUrl(product) { return "https://shopliannax.com/" + product.detailUrl; }
@@ -536,13 +536,13 @@ async function publishCatalogPages(env, catalog, previousCatalog) {
   const previousGenerated = previousProducts.filter(p => p.generatedPage);
   const currentGenerated = active.filter(p => p.generatedPage && p.detailUrl);
   const managedLocs = new Set([...previousProducts, ...active].filter(p => p.detailUrl).map(productPageUrl));
-  sitemap = sitemap.replace(/<url\\b[\\s\\S]*?<\\/url>/g, block => {
-    const match = block.match(/<loc>(.*?)<\\/loc>/);
+  sitemap = sitemap.replace(/<url\b[\s\S]*?<\/url>/g, block => {
+    const match = block.match(/<loc>(.*?)<\/loc>/);
     return match && managedLocs.has(match[1].trim()) ? "" : block;
   });
   const tree = [];
   for (const product of currentGenerated) {
-    if (!/^[a-z0-9][a-z0-9-]{1,63}\.html$/.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
+    if (!/^[a-z0-9][a-z0-9-]{1,109}\.html$/g.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
     tree.push({ path: product.detailUrl, mode: "100644", type: "blob", content: renderProductHtml(product) });
   }
   for (const oldProduct of previousGenerated) {
