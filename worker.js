@@ -456,7 +456,7 @@ async function renderProductPage(request, env, url) {
     summary + '<div class="description">' + renderDescription(product.longDescription || product.description || product.shortDescription) + '</div></div></div>';
   html = html.replace(/(<section\b[^>]*id=["']dynamicProductDetail["'][^>]*>)[\s\S]*?(<\/section>)/i, "$1" + productMarkup + "$2");
   html = html.replace("</head>", '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script>\n</head>");
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300", "X-Content-Type-Options": "nosniff" } });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
 async function renderDynamicSitemap(request, env) {
