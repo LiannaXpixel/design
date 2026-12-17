@@ -311,11 +311,11 @@ ${images[0] ? `<meta name="twitter:image" content="${escapeHtml(images[0])}">` :
 .buy-btn{display:block;width:320px;max-width:100%;margin:30px auto 10px;text-align:center;background:linear-gradient(135deg,#e8dbce 0%,#f7f1e9 50%,#dfcdbc 100%);color:#211a16;text-decoration:none;padding:18px 32px;border:1px solid rgba(255,250,243,.85);text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 5px 14px rgba(120,91,68,.14),inset 0 1px 0 rgba(255,255,255,.8);border-radius:14px;font-weight:bold;transition:.3s;font-size:18px;letter-spacing:.5px;cursor:pointer}
 .buy-btn:hover{background:linear-gradient(135deg,#efe4d9 0%,#fbf7f1 50%,#e8d8c9 100%);color:#17110e;transform:translateY(-2px);box-shadow:0 7px 17px rgba(120,91,68,.18),inset 0 1px 0 rgba(255,255,255,.95)}
 .buy-btn-top{margin:0 auto 30px}
-.description{line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
+.description{font-size:19px;line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
 .description a,.description a:link,.description a:visited{color:#d8b991;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .description a:hover,.description a:focus-visible,.description a:active{color:#f0d9b5}
 footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #252525}
-@media(max-width:900px){.gallery{height:450px}}
+@media(max-width:900px){.gallery{height:450px}.description{font-size:18px}}
 @media(max-width:760px){.product{margin:20px auto;padding:14px}.content{padding:18px}.gallery{height:450px}}
 </style>
 </head>
