@@ -329,17 +329,17 @@ async function adminLogin(request, env) {
 
 
 function generatedSlug(p) {
-  const name = String(p.name || p.id).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const name = String(p.name || p.id).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   return (name || "product") + "-" + p.id + ".html";
 }
 function generatedPage(p) {
   const url = "https://shopliannax.com/" + p.detailUrl;
   const title = String(p.seoTitle || p.name + " | ShopLiannaX");
-  const desc = String(p.seoDescription || p.description || p.name).replace(/\\s+/g, " ").slice(0, 160);
+  const desc = String(p.seoDescription || p.description || p.name).replace(/\s+/g, " ").slice(0, 160);
   const imgs = (p.images || []).filter(Boolean).slice(0, 12).map(function (src) {
-    if (/^https?:\\/\\//i.test(src)) return src;
+    if (/^https?:\/\//i.test(src)) return src;
     if (String(src).indexOf("product-images/") === 0) return "https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=" + encodeURIComponent(src);
-    return "https://shopliannax.com/" + String(src).replace(/^\\/+/, "");
+    return "https://shopliannax.com/" + String(src).replace(/^\/+/, "");
   });
   const imageTags = imgs.map(function (src) { return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(p.name) + '" style="max-width:100%;height:auto">'; }).join("");
   const schema = {"@context":"https://schema.org","@type":"Product","name":p.name,"description":desc,"sku":p.id,"image":imgs,"offers":{"@type":"Offer","url":url,"priceCurrency":p.currency || "USD","price":p.amount,"availability":"https://schema.org/InStock"}};
@@ -349,7 +349,7 @@ function generatedPage(p) {
     '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
     '<meta property="og:description" content="' + escapeHtml(desc) + '"><meta property="og:url" content="' + escapeHtml(url) + '">' +
     (imgs[0] ? '<meta property="og:image" content="' + escapeHtml(imgs[0]) + '">' : '') +
-    '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\\\u003c') + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' +
     '<style>body{background:#0b0b0b;color:#b8a79d;font:16px Arial;line-height:1.7;margin:0}main{max-width:1100px;margin:40px auto;padding:24px}.box{display:grid;grid-template-columns:1fr 1fr;gap:30px;background:#151515;padding:24px;border-radius:18px}.price{color:#ff8bc4;font-size:26px}.buy{display:inline-block;background:#ff0077;color:white;padding:12px 25px;border-radius:24px;text-decoration:none}@media(max-width:700px){.box{grid-template-columns:1fr}}</style>' +
     '</head><body><main><p><a href="https://shopliannax.com/products.html">All products</a></p><article class="box"><section>' + imageTags + '</section><section><h1>' + escapeHtml(p.name) + '</h1><div class="price">
   if (url.pathname === "/admin/login" && request.method === "POST") return adminLogin(request, env);
@@ -371,7 +371,7 @@ function generatedPage(p) {
       if (!item.detailUrl) { item.detailUrl = generatedSlug(item); item.generatedPage = true; }
       else if (old && old.generatedPage && item.detailUrl === old.detailUrl) item.generatedPage = true;
       item.seoTitle = String(item.seoTitle || item.name + " | ShopLiannaX");
-      item.seoDescription = String(item.seoDescription || item.description || item.name).replace(/\\s+/g," ").slice(0,160);
+      item.seoDescription = String(item.seoDescription || item.description || item.name).replace(/\s+/g," ").slice(0,160);
       return item;
     });
     const ids = new Set();
@@ -479,18 +479,18 @@ async function githubPublish(env, catalog, previous) {
   const oldUrls = (previous.products || []).filter(function(p){return p.detailUrl;}).map(function(p){return "https://shopliannax.com/" + p.detailUrl;});
   const newProducts = catalog.products.filter(function(p){return p.active && p.detailUrl;});
   const managed = new Set(oldUrls.concat(newProducts.map(function(p){return "https://shopliannax.com/" + p.detailUrl;})));
-  sitemap = sitemap.replace(/<url\\b[\\s\\S]*?<\\/url>/g, function(block) {
-    const match = block.match(/<loc>(.*?)<\\/loc>/);
+  sitemap = sitemap.replace(/<url\b[\s\S]*?<\/url>/g, function(block) {
+    const match = block.match(/<loc>(.*?)<\/loc>/);
     return match && managed.has(match[1].trim()) ? "" : block;
   });
   const tree = [];
   for (const p of newProducts) {
     if (p.generatedPage) {
-      if (!/^[a-z0-9][a-z0-9-]{1,109}\\.html$/.test(p.detailUrl)) throw new Error("Invalid generated filename.");
+      if (!/^[a-z0-9][a-z0-9-]{1,109}\.html$/.test(p.detailUrl)) throw new Error("Invalid generated filename.");
       tree.push({path:p.detailUrl,mode:"100644",type:"blob",content:generatedPage(p)});
     }
     const imgs = (p.images || []).filter(Boolean).map(function(src){
-      const u = /^https?:\\/\\//i.test(src) ? src : "https://shopliannax.com/" + src;
+      const u = /^https?:\/\//i.test(src) ? src : "https://shopliannax.com/" + src;
       return "<image:image><image:loc>" + escapeHtml(u) + "</image:loc></image:image>";
     }).join("");
     const entry = "<url><loc>https://shopliannax.com/" + escapeHtml(p.detailUrl) + "</loc><lastmod>" + new Date().toISOString().slice(0,10) + "</lastmod>" + imgs + "</url>";
