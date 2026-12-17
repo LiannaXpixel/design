@@ -542,11 +542,11 @@ async function publishCatalogPages(env, catalog, previousCatalog) {
   });
   const tree = [];
   for (const product of currentGenerated) {
-    if (!/^[a-z0-9][a-z0-9-]{1,109}\.html$/g.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
+    if (!/^[a-z0-9][a-z0-9-]{1,109}\.html$/.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
     tree.push({ path: product.detailUrl, mode: "100644", type: "blob", content: renderProductHtml(product) });
   }
   for (const oldProduct of previousGenerated) {
-    if (!currentGenerated.some(p => p.id === oldProduct.id) && /^[a-z0-9][a-z0-9-]{1,63}\.html$/.test(oldProduct.detailUrl)) {
+    if (!currentGenerated.some(p => p.id === oldProduct.id) && /^[a-z0-9][a-z0-9-]{1,109}\.html$/.test(oldProduct.detailUrl)) {
       tree.push({ path: oldProduct.detailUrl, mode: "100644", type: "blob", sha: null });
     }
   }
