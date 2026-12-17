@@ -2,6 +2,8 @@ const CURRENCY = "USD";
 const DOWNLOAD_EXPIRY = 3600;
 const CATALOG_KEY = "catalog.json";
 const SESSION_TTL = 4 * 60 * 60;
+const SITE_URL = "https://shopliannax.com";
+const WORKER_URL = "https://plata-shopliannax.slleek-estetique.workers.dev";
 
 const LEGACY_PRODUCTS = [
   {
@@ -140,6 +142,139 @@ async function writeCatalog(env, catalog) {
   await env.produse.put(CATALOG_KEY, JSON.stringify(catalog, null, 2), {
     httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" }
   });
+}
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;"
+  })[character]);
+}
+
+function sitemapImageUrl(value) {
+  const image = String(value || "").trim();
+  if (!image) return "";
+  if (/^https?:\/\//i.test(image)) return image;
+  if (image.startsWith("product-images/")) {
+    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+  }
+  return "";
+}
+
+function createSitemap(catalog) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const staticPages = [
+    { path: "/", changefreq: "weekly", priority: "1.0" },
+    { path: "/products.html", changefreq: "weekly", priority: "0.9" },
+    {
+      path: "/realistic-eyebrows-asset.html",
+      changefreq: "weekly",
+      priority: "0.8",
+      images: [
+        "https://shopliannax.com/35-realistic-eyebrows-character-preview.png",
+        "https://shopliannax.com/35-realistic-eyebrows-pack-true-alpha.png",
+        "https://shopliannax.com/35-realistic-eyebrows-true-alpha-preview.png"
+      ]
+    },
+    {
+      path: "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html",
+      changefreq: "weekly",
+      priority: "0.8",
+      images: [
+        "https://shopliannax.com/realistic-beard-overlay-alpha-transparency-preview.png",
+        "https://shopliannax.com/realistic-beard-overlays-4k-png-assets.png",
+        "https://shopliannax.com/realistic-beard-overlays-true-alpha-preview.png"
+      ]
+    },
+    { path: "/contact.html", changefreq: "monthly", priority: "0.6" },
+    { path: "/faq.html", changefreq: "monthly", priority: "0.6" },
+    { path: "/policy.html", changefreq: "yearly", priority: "0.4" },
+    { path: "/license.html", changefreq: "yearly", priority: "0.4" }
+  ];
+  const pages = staticPages.map(page => ({ ...page, images: page.images || [] }));
+
+  for (const product of catalog.products.filter(item => item && item.active)) {
+    const images = (Array.isArray(product.images) ? product.images : [])
+      .map(sitemapImageUrl)
+      .filter(Boolean);
+    pages.push({
+      path: "/product.html?id=" + encodeURIComponent(product.id),
+      changefreq: "weekly",
+      priority: "0.8",
+      images
+    });
+  }
+
+  const urls = pages.map(page => {
+    const images = page.images.map(image =>
+      `    <image:image><image:loc>${escapeXml(image)}</image:loc></image:image>`
+    ).join("\n");
+    return [
+      "  <url>",
+      `    <loc>${SITE_URL}${escapeXml(page.path)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${page.changefreq}</changefreq>`,
+      `    <priority>${page.priority}</priority>`,
+      images,
+      "  </url>"
+    ].filter(Boolean).join("\n");
+  }).join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+    `${urls}\n</urlset>\n`;
+}
+
+async function updateGitHubSitemap(env, catalog) {
+  const token = String(env.GITHUB_TOKEN || "").trim();
+  if (!token) throw new Error("The GITHUB_TOKEN secret is not configured on the Cloudflare Worker.");
+
+  const repository = String(env.GITHUB_REPOSITORY || "LiannaXpixel/design").trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+    throw new Error("GITHUB_REPOSITORY must use the owner/repository format.");
+  }
+  const branch = String(env.GITHUB_BRANCH || "main").trim();
+  const apiUrl = `https://api.github.com/repos/${repository}/contents/sitemap.xml`;
+  const headers = {
+    "Accept": "application/vnd.github+json",
+    "Authorization": "Bearer " + token,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "ShopLiannaX-sitemap-sync"
+  };
+  const currentResponse = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch), { headers });
+  if (!currentResponse.ok) {
+    throw new Error(`GitHub could not read sitemap.xml (${currentResponse.status}).`);
+  }
+  const currentFile = await currentResponse.json();
+  if (!currentFile.sha) throw new Error("GitHub did not return a sitemap file revision.");
+
+  const sitemap = createSitemap(catalog);
+  const updateResponse = await fetch(apiUrl, {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Update sitemap from product catalog",
+      content: btoa(sitemap),
+      sha: currentFile.sha,
+      branch
+    })
+  });
+  if (!updateResponse.ok) {
+    throw new Error(`GitHub could not update sitemap.xml (${updateResponse.status}).`);
+  }
+}
+
+async function syncSitemapAfterCatalogChange(env, catalog) {
+  try {
+    await updateGitHubSitemap(env, catalog);
+    return null;
+  } catch (error) {
+    console.error("Sitemap sync failed:", error);
+    return "The catalog was saved, but sitemap.xml was not updated: " + error.message;
+  }
 }
 
 function getProduct(catalog, id) {
@@ -346,7 +481,15 @@ async function adminApi(request, env, url) {
     }
     const catalog = { version: 1, currency: CURRENCY, products: body.products };
     await writeCatalog(env, catalog);
-    return json({ success: true, catalog });
+    const warning = await syncSitemapAfterCatalogChange(env, catalog);
+    return json({ success: true, catalog, sitemapUpdated: !warning, warning });
+  }
+
+  if (url.pathname === "/admin/sitemap/sync" && request.method === "POST") {
+    const catalog = await readCatalog(env);
+    const warning = await syncSitemapAfterCatalogChange(env, catalog);
+    if (warning) return json({ error: warning }, 502);
+    return json({ success: true, sitemapUpdated: true });
   }
 
   if (url.pathname === "/admin/upload" && request.method === "POST") {
@@ -374,8 +517,10 @@ async function adminApi(request, env, url) {
     const catalog = await readCatalog(env);
     const next = catalog.products.filter(p => p.id !== id);
     if (next.length === catalog.products.length) return json({ error: "Product not found." }, 404);
-    await writeCatalog(env, { version: 1, currency: CURRENCY, products: next });
-    return json({ success: true });
+    const updatedCatalog = { version: 1, currency: CURRENCY, products: next };
+    await writeCatalog(env, updatedCatalog);
+    const warning = await syncSitemapAfterCatalogChange(env, updatedCatalog);
+    return json({ success: true, sitemapUpdated: !warning, warning });
   }
   return json({ error: "Not found." }, 404);
 }
