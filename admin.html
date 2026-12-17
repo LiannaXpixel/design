@@ -62,7 +62,7 @@ small{color:var(--muted)}@media(max-width:650px){.grid{grid-template-columns:1fr
       <label>Product archive (R2 upload)</label>
       <div class="file-row"><input id="archiveUpload" type="file" accept=".zip,.rar,.7z,.psd"><button class="secondary" id="uploadArchiveBtn" type="button">Upload archive</button></div>
       <div class="grid">
-        <div><label for="detailUrl">More Info page URL</label><input id="detailUrl" placeholder="product-detail.html"></div>
+        <div><label for="detailUrl">Static product page URL</label><input id="detailUrl" placeholder="realistic-eyebrows-asset.html"><small>Leave blank to serve this product with Worker SSR; a valid same-site .html URL gets a 301 redirect.</small></div>
         <div><label for="active">Status</label><input id="active" value="true" readonly></div>
       </div>
       <div class="actions"><button id="saveBtn">Save product</button><button class="secondary" id="cancelBtn">Cancel</button></div>

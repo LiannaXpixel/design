@@ -17,3 +17,15 @@ GitHub Pages then publishes the updated sitemap. If GitHub is temporarily unavai
 the admin panel reports the sync failure and the manual sync button can retry it.
 The optional Worker variables `GITHUB_REPOSITORY` and `GITHUB_BRANCH` default to
 `LiannaXpixel/design` and `main`.
+
+## Server-rendered product pages
+
+The Worker renders `/product.html?id=...` from the R2 catalog, including SEO metadata,
+product content, images, and Product JSON-LD. Products with a same-site static `.html`
+`detailUrl` are permanently redirected to that page instead; leave `detailUrl` blank in
+the admin panel to use SSR.
+
+To send product-page requests through the Worker, add the Worker route
+`shopliannax.com/product.html*` in Cloudflare and ensure the domain's DNS record is
+proxied through Cloudflare. Without this route, GitHub Pages will continue serving its
+static loading shell instead of the Worker-rendered response.
