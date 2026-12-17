@@ -532,8 +532,14 @@ async function publishCatalogPages(env, catalog, previousCatalog) {
   if (!rawSitemap.ok) throw new Error("Could not read the current sitemap.xml from GitHub.");
   let sitemap = await rawSitemap.text();
   const active = catalog.products.filter(p => p && p.active);
-  const previousGenerated = (previousCatalog?.products || []).filter(p => p && p.generatedPage && p.detailUrl);
+  const previousProducts = (previousCatalog?.products || []).filter(p => p && p.detailUrl);
+  const previousGenerated = previousProducts.filter(p => p.generatedPage);
   const currentGenerated = active.filter(p => p.generatedPage && p.detailUrl);
+  const managedLocs = new Set([...previousProducts, ...active].filter(p => p.detailUrl).map(productPageUrl));
+  sitemap = sitemap.replace(/<url\\b[\\s\\S]*?<\\/url>/g, block => {
+    const match = block.match(/<loc>(.*?)<\\/loc>/);
+    return match && managedLocs.has(match[1].trim()) ? "" : block;
+  });
   const tree = [];
   for (const product of currentGenerated) {
     if (!/^[a-z0-9][a-z0-9-]{1,63}\.html$/.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
@@ -545,14 +551,11 @@ async function publishCatalogPages(env, catalog, previousCatalog) {
     }
   }
   const productUrls = active.filter(p => p.detailUrl && /\.html$/i.test(p.detailUrl));
-  const existingLocs = new Set(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1].trim()));
   const sitemapEntries = [];
   for (const product of productUrls) {
     const loc = productPageUrl(product);
-    if (!existingLocs.has(loc)) {
-      const images = (product.images || []).filter(Boolean).map(src => "<image:image><image:loc>" + escapeHtml(productImageUrl(src)) + "</image:loc></image:image>").join("");
-      sitemapEntries.push("<url><loc>" + escapeHtml(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0,10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>" + images + "</url>");
-    }
+    const images = (product.images || []).filter(Boolean).map(src => "<image:image><image:loc>" + escapeHtml(productImageUrl(src)) + "</image:loc></image:image>").join("");
+    sitemapEntries.push("<url><loc>" + escapeHtml(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0,10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>" + images + "</url>");
   }
   if (sitemapEntries.length) sitemap = sitemap.replace("</urlset>", sitemapEntries.join("\n") + "\n</urlset>");
   tree.push({ path: "sitemap.xml", mode: "100644", type: "blob", content: sitemap });
