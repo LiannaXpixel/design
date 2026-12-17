@@ -2,6 +2,8 @@ const CURRENCY = "USD";
 const DOWNLOAD_EXPIRY = 3600;
 const CATALOG_KEY = "catalog.json";
 const SESSION_TTL = 4 * 60 * 60;
+const SITE_URL = "https://shopliannax.com";
+const WORKER_URL = "https://plata-shopliannax.slleek-estetique.workers.dev";
 
 const LEGACY_PRODUCTS = [
   {
@@ -77,6 +79,255 @@ function escapeHtml(value) {
   })[c]);
 }
 
+function cleanProductText(value) {
+  return String(value ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/[^)\s]+)\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function productSeoTitle(name) {
+  const suffix = " | ShopLiannaX";
+  const maxNameLength = 60 - suffix.length;
+  let title = cleanProductText(name);
+  if (title.length > maxNameLength) {
+    title = title.slice(0, maxNameLength - 1);
+    const lastSpace = title.lastIndexOf(" ");
+    if (lastSpace > 20) title = title.slice(0, lastSpace);
+    title = title.replace(/[\s,;:.-]+$/, "") + "…";
+  }
+  return title + suffix;
+}
+
+function productSeoDescription(product) {
+  const parts = [product.shortDescription, product.description, product.longDescription]
+    .map(cleanProductText)
+    .filter(Boolean);
+  const description = [...new Set(parts)].join(" ");
+  if (description.length <= 160) return description || "Explore this premium digital product from ShopLiannaX.";
+  let shortened = description.slice(0, 157);
+  const lastSpace = shortened.lastIndexOf(" ");
+  if (lastSpace > 115) shortened = shortened.slice(0, lastSpace);
+  return shortened.replace(/[\s,;:.-]+$/, "") + "…";
+}
+
+function productHeading(name) {
+  let heading = cleanProductText(name);
+  if (heading.length <= 55) return heading;
+  heading = heading.slice(0, 54);
+  const lastSpace = heading.lastIndexOf(" ");
+  if (lastSpace > 25) heading = heading.slice(0, lastSpace);
+  return heading.replace(/[\s,;:.-]+$/, "") + "…";
+}
+
+function productImageUrl(value) {
+  const image = String(value || "").trim();
+  if (!image) return "";
+  if (image.startsWith("product-images/")) {
+    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+  }
+  try {
+    const url = /^https?:\/\//i.test(image)
+      ? new URL(image)
+      : new URL(image, SITE_URL + "/");
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function productStaticDetailUrl(value) {
+  const detailUrl = String(value || "").trim();
+  if (!detailUrl) return "";
+  try {
+    const decoded = decodeURIComponent(detailUrl);
+    if (decoded.split(/[/?#]/).some(part => part === "." || part === "..")) return "";
+    const url = new URL(detailUrl, SITE_URL + "/");
+    if (url.origin !== SITE_URL || url.search || url.hash ||
+        !url.pathname.toLowerCase().endsWith(".html") ||
+        url.pathname.toLowerCase() === "/product.html") return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+function renderProductDescription(value) {
+  const lines = String(value || "").replace(/\r\n?/g, "\n").split("\n");
+  const output = [];
+  let paragraph = [];
+  let listOpen = false;
+  const appendText = text => {
+    const pattern = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<]+)/gi;
+    let html = "";
+    let lastIndex = 0;
+    for (const match of text.matchAll(pattern)) {
+      html += escapeHtml(text.slice(lastIndex, match.index));
+      const markdown = Boolean(match[1] && match[2]);
+      const rawUrl = markdown ? match[2] : match[3];
+      const href = markdown ? rawUrl : rawUrl.replace(/[),.!?]+$/, "");
+      const label = markdown ? match[1] : href;
+      try {
+        const url = new URL(href);
+        if (["http:", "https:"].includes(url.protocol)) {
+          html += `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+        } else {
+          html += escapeHtml(match[0]);
+        }
+      } catch {
+        html += escapeHtml(match[0]);
+      }
+      if (!markdown) html += escapeHtml(rawUrl.slice(href.length));
+      lastIndex = match.index + match[0].length;
+    }
+    return html + escapeHtml(text.slice(lastIndex));
+  };
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    output.push(`<p>${appendText(paragraph.join(" "))}</p>`);
+    paragraph = [];
+  };
+  const closeList = () => {
+    if (!listOpen) return;
+    output.push("</ul>");
+    listOpen = false;
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      closeList();
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const tag = heading[1].length === 1 ? "h2" : "h3";
+      output.push(`<${tag}>${appendText(heading[2])}</${tag}>`);
+      continue;
+    }
+    const item = line.match(/^[-*]\s+(.+)$/);
+    if (item) {
+      flushParagraph();
+      if (!listOpen) {
+        output.push("<ul>");
+        listOpen = true;
+      }
+      output.push(`<li>${appendText(item[1])}</li>`);
+      continue;
+    }
+    closeList();
+    paragraph.push(line);
+  }
+  flushParagraph();
+  closeList();
+  return output.join("\n");
+}
+
+function productPageNotFound() {
+  return new Response(
+    '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex,follow"><title>Product not found | ShopLiannaX</title></head><body><h1>Product not found</h1><p>This product is unavailable.</p><a href="/products.html">Browse products</a></body></html>',
+    { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }
+  );
+}
+
+function renderProductPage(product) {
+  const canonicalUrl = `${SITE_URL}/product.html?id=${encodeURIComponent(product.id)}`;
+  const title = productSeoTitle(product.name);
+  const description = productSeoDescription(product);
+  const images = (Array.isArray(product.images) ? product.images : [])
+    .map(productImageUrl)
+    .filter(Boolean);
+  const longDescription = product.longDescription || product.description || product.shortDescription || "";
+  const shortDescription = String(product.shortDescription || "").trim();
+  const showSummary = shortDescription &&
+    cleanProductText(shortDescription) !== cleanProductText(longDescription);
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "description": cleanProductText(longDescription) || description,
+    "sku": product.id,
+    "image": images,
+    "brand": { "@type": "Brand", "name": "ShopLiannaX" },
+    "offers": {
+      "@type": "Offer",
+      "url": canonicalUrl,
+      "priceCurrency": product.currency || CURRENCY,
+      "price": String(product.amount),
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition"
+    }
+  };
+  const jsonLd = JSON.stringify(schema)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+  const gallery = images.length
+    ? `<div class="gallery">${images.map((image, index) =>
+      `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)} preview ${index + 1}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>`
+    ).join("")}</div>`
+    : "";
+  const summary = showSummary
+    ? `<div class="summary">${renderProductDescription(shortDescription)}</div>`
+    : "";
+  const details = renderProductDescription(longDescription);
+  const checkoutUrl = `${WORKER_URL}/?product=${encodeURIComponent(product.id)}`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="ShopLiannaX">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+${images[0] ? `<meta property="og:image" content="${escapeHtml(images[0])}">` : ""}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+${images[0] ? `<meta name="twitter:image" content="${escapeHtml(images[0])}">` : ""}
+<script type="application/ld+json">${jsonLd}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#e5e5e5;font:16px Arial,sans-serif}
+nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:20px;background:#111}
+nav a{color:#d6b8a6;text-decoration:none}.product{max-width:1100px;margin:48px auto;padding:24px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;background:#151515;border:1px solid #252525;border-radius:20px;padding:28px}
+.gallery{display:grid;gap:12px;align-content:start}.gallery img{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px}
+h1{color:#d6b8a6;font-size:clamp(28px,4vw,42px);line-height:1.2}.price{font-size:26px;margin:20px 0;color:#ff8bc4;font-weight:bold}
+.buy{display:inline-block;background:#ff0077;color:white;text-decoration:none;font-weight:bold;padding:16px 26px;border-radius:12px}
+.description{line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
+.summary{line-height:1.8;color:#d4c6bc}.summary p{margin:0 0 12px}
+footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #252525}
+@media(max-width:760px){.product{margin:20px auto;padding:14px}.card{grid-template-columns:1fr;padding:18px;gap:18px}}
+</style>
+</head>
+<body>
+<nav><a href="/">Home</a><a href="/products.html">Products</a><a href="/contact.html">Contact</a><a href="/faq.html">FAQ</a><a href="/policy.html">Policy</a><a href="/license.html">License</a></nav>
+<main class="product"><article class="card">
+${gallery}
+<div class="content">
+<h1>${escapeHtml(productHeading(product.name))}</h1>
+<p class="price">$${escapeHtml(product.amount)} ${escapeHtml(product.currency || CURRENCY)}</p>
+<p><a class="buy" href="${escapeHtml(checkoutUrl)}">BUY NOW</a></p>
+${summary}
+<div class="description">${details}</div>
+</div>
+</article></main>
+<footer>© 2026 ShopLiannaX - All Rights Reserved</footer>
+</body>
+</html>`;
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ADMIN_ALLOWED_ORIGINS || "https://shopliannax.com,https://pixel.shopliannax.com")
@@ -140,6 +391,146 @@ async function writeCatalog(env, catalog) {
   await env.produse.put(CATALOG_KEY, JSON.stringify(catalog, null, 2), {
     httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" }
   });
+}
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;"
+  })[character]);
+}
+
+function sitemapImageUrl(value) {
+  const image = String(value || "").trim();
+  if (!image) return "";
+  if (/^https?:\/\//i.test(image)) return image;
+  if (image.startsWith("product-images/")) {
+    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+  }
+  return "";
+}
+
+function createSitemap(catalog) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const staticPages = [
+    { path: "/", changefreq: "weekly", priority: "1.0" },
+    { path: "/products.html", changefreq: "weekly", priority: "0.9" },
+    {
+      path: "/realistic-eyebrows-asset.html",
+      changefreq: "weekly",
+      priority: "0.8",
+      images: [
+        "https://shopliannax.com/35-realistic-eyebrows-character-preview.png",
+        "https://shopliannax.com/35-realistic-eyebrows-pack-true-alpha.png",
+        "https://shopliannax.com/35-realistic-eyebrows-true-alpha-preview.png"
+      ]
+    },
+    {
+      path: "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html",
+      changefreq: "weekly",
+      priority: "0.8",
+      images: [
+        "https://shopliannax.com/realistic-beard-overlay-alpha-transparency-preview.png",
+        "https://shopliannax.com/realistic-beard-overlays-4k-png-assets.png",
+        "https://shopliannax.com/realistic-beard-overlays-true-alpha-preview.png"
+      ]
+    },
+    { path: "/contact.html", changefreq: "monthly", priority: "0.6" },
+    { path: "/faq.html", changefreq: "monthly", priority: "0.6" },
+    { path: "/policy.html", changefreq: "yearly", priority: "0.4" },
+    { path: "/license.html", changefreq: "yearly", priority: "0.4" }
+  ];
+  const pages = staticPages.map(page => ({ ...page, images: page.images || [] }));
+  const includedPaths = new Set(pages.map(page => page.path));
+
+  for (const product of catalog.products.filter(item => item && item.active)) {
+    const staticUrl = productStaticDetailUrl(product.detailUrl);
+    const path = staticUrl
+      ? new URL(staticUrl).pathname
+      : "/product.html?id=" + encodeURIComponent(product.id);
+    if (includedPaths.has(path)) continue;
+    includedPaths.add(path);
+    const images = (Array.isArray(product.images) ? product.images : [])
+      .map(sitemapImageUrl)
+      .filter(Boolean);
+    pages.push({
+      path,
+      changefreq: "weekly",
+      priority: "0.8",
+      images
+    });
+  }
+
+  const urls = pages.map(page => {
+    const images = page.images.map(image =>
+      `    <image:image><image:loc>${escapeXml(image)}</image:loc></image:image>`
+    ).join("\n");
+    return [
+      "  <url>",
+      `    <loc>${SITE_URL}${escapeXml(page.path)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${page.changefreq}</changefreq>`,
+      `    <priority>${page.priority}</priority>`,
+      images,
+      "  </url>"
+    ].filter(Boolean).join("\n");
+  }).join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+    `${urls}\n</urlset>\n`;
+}
+
+async function updateGitHubSitemap(env, catalog) {
+  const token = String(env.GITHUB_TOKEN || "").trim();
+  if (!token) throw new Error("The GITHUB_TOKEN secret is not configured on the Cloudflare Worker.");
+
+  const repository = String(env.GITHUB_REPOSITORY || "LiannaXpixel/design").trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+    throw new Error("GITHUB_REPOSITORY must use the owner/repository format.");
+  }
+  const branch = String(env.GITHUB_BRANCH || "main").trim();
+  const apiUrl = `https://api.github.com/repos/${repository}/contents/sitemap.xml`;
+  const headers = {
+    "Accept": "application/vnd.github+json",
+    "Authorization": "Bearer " + token,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "ShopLiannaX-sitemap-sync"
+  };
+  const currentResponse = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch), { headers });
+  if (!currentResponse.ok) {
+    throw new Error(`GitHub could not read sitemap.xml (${currentResponse.status}).`);
+  }
+  const currentFile = await currentResponse.json();
+  if (!currentFile.sha) throw new Error("GitHub did not return a sitemap file revision.");
+
+  const sitemap = createSitemap(catalog);
+  const updateResponse = await fetch(apiUrl, {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Update sitemap from product catalog",
+      content: btoa(sitemap),
+      sha: currentFile.sha,
+      branch
+    })
+  });
+  if (!updateResponse.ok) {
+    throw new Error(`GitHub could not update sitemap.xml (${updateResponse.status}).`);
+  }
+}
+
+async function syncSitemapAfterCatalogChange(env, catalog) {
+  try {
+    await updateGitHubSitemap(env, catalog);
+    return null;
+  } catch (error) {
+    console.error("Sitemap sync failed:", error);
+    return "The catalog was saved, but sitemap.xml was not updated: " + error.message;
+  }
 }
 
 function getProduct(catalog, id) {
@@ -346,7 +737,15 @@ async function adminApi(request, env, url) {
     }
     const catalog = { version: 1, currency: CURRENCY, products: body.products };
     await writeCatalog(env, catalog);
-    return json({ success: true, catalog });
+    const warning = await syncSitemapAfterCatalogChange(env, catalog);
+    return json({ success: true, catalog, sitemapUpdated: !warning, warning });
+  }
+
+  if (url.pathname === "/admin/sitemap/sync" && request.method === "POST") {
+    const catalog = await readCatalog(env);
+    const warning = await syncSitemapAfterCatalogChange(env, catalog);
+    if (warning) return json({ error: warning }, 502);
+    return json({ success: true, sitemapUpdated: true });
   }
 
   if (url.pathname === "/admin/upload" && request.method === "POST") {
@@ -374,8 +773,10 @@ async function adminApi(request, env, url) {
     const catalog = await readCatalog(env);
     const next = catalog.products.filter(p => p.id !== id);
     if (next.length === catalog.products.length) return json({ error: "Product not found." }, 404);
-    await writeCatalog(env, { version: 1, currency: CURRENCY, products: next });
-    return json({ success: true });
+    const updatedCatalog = { version: 1, currency: CURRENCY, products: next };
+    await writeCatalog(env, updatedCatalog);
+    const warning = await syncSitemapAfterCatalogChange(env, updatedCatalog);
+    return json({ success: true, sitemapUpdated: !warning, warning });
   }
   return json({ error: "Not found." }, 404);
 }
@@ -397,6 +798,18 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders(request, env) });
     try {
       if (url.pathname.startsWith("/admin/")) return withCors(await adminApi(request, env, url), request, env);
+      if (request.method === "GET" && url.pathname === "/product.html") {
+        const id = url.searchParams.get("id");
+        if (!id) return productPageNotFound();
+        const catalog = await readCatalog(env);
+        const product = getProduct(catalog, id);
+        if (!product) return productPageNotFound();
+        const staticUrl = productStaticDetailUrl(product.detailUrl);
+        if (staticUrl) return Response.redirect(staticUrl, 301);
+        return new Response(renderProductPage(product), {
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
       if (url.pathname === "/catalog" && request.method === "GET") {
         const catalog = await readCatalog(env);
         const products = catalog.products

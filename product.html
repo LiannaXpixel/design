@@ -1049,7 +1049,7 @@
       const content = document.createElement("div"); content.className = "card-content";
       const title = document.createElement("h1"); title.textContent = makeProductHeading(product.name);
       const price = document.createElement("div"); price.className = "price price-top"; price.textContent = "$" + product.amount;
-      const buy = document.createElement("a"); buy.href="#"; buy.className="buy-btn buy-btn-top"; buy.textContent="BUY NOW";
+      const buy = document.createElement("a"); buy.href=PAYPAL_CHECKOUT_URL+"/?product="+encodeURIComponent(product.id); buy.className="buy-btn buy-btn-top"; buy.textContent="BUY NOW";
       buy.onclick = function(e){ e.preventDefault(); openCheckout(product.id); };
       const shortSummaryText = String(product.shortDescription || "").trim();
       const longDetailsText = String(product.longDescription || product.description || "").trim();

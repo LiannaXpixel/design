@@ -1,158 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-
-  <!-- Homepage -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://shopliannax.com/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <!-- Products -->
   <url>
     <loc>https://shopliannax.com/products.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-character-preview.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-pack-true-alpha.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-true-alpha-preview.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlay-alpha-transparency-preview.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlays-4k-png-assets.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlays-true-alpha-preview.png</image:loc>
-    </image:image>
-
   </url>
-
-  <!-- Eyebrows Product Page -->
   <url>
     <loc>https://shopliannax.com/realistic-eyebrows-asset.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-character-preview.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-pack-true-alpha.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/35-realistic-eyebrows-true-alpha-preview.png</image:loc>
-    </image:image>
-
+    <image:image><image:loc>https://shopliannax.com/35-realistic-eyebrows-character-preview.png</image:loc></image:image>
+    <image:image><image:loc>https://shopliannax.com/35-realistic-eyebrows-pack-true-alpha.png</image:loc></image:image>
+    <image:image><image:loc>https://shopliannax.com/35-realistic-eyebrows-true-alpha-preview.png</image:loc></image:image>
   </url>
-
-  <!-- Beard Product Page -->
   <url>
     <loc>https://shopliannax.com/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlay-alpha-transparency-preview.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlays-4k-png-assets.png</image:loc>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://shopliannax.com/realistic-beard-overlays-true-alpha-preview.png</image:loc>
-    </image:image>
-
+    <image:image><image:loc>https://shopliannax.com/realistic-beard-overlay-alpha-transparency-preview.png</image:loc></image:image>
+    <image:image><image:loc>https://shopliannax.com/realistic-beard-overlays-4k-png-assets.png</image:loc></image:image>
+    <image:image><image:loc>https://shopliannax.com/realistic-beard-overlays-true-alpha-preview.png</image:loc></image:image>
   </url>
-
-  <!-- Dynamic products loaded from the Admin Panel catalog -->
-  <url>
-    <loc>https://shopliannax.com/product.html?id=evoxlelutka</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=aveline</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=beard-20</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=eyebrows-35</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=tuto</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=llevox</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Contact -->
   <url>
     <loc>https://shopliannax.com/contact.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
-
-  <!-- FAQ -->
   <url>
     <loc>https://shopliannax.com/faq.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
-
-  <!-- Policy -->
   <url>
     <loc>https://shopliannax.com/policy.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
-
-  <!-- License -->
   <url>
     <loc>https://shopliannax.com/license.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
-
+  <url>
+    <loc>https://shopliannax.com/Solene-Lelutka-EvoX-Body-Skin-Templates.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shopliannax.com/Lelutka-Evox-Skin-Templates-5-Tones.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
