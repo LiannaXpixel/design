@@ -146,6 +146,25 @@ function getProduct(catalog, id) {
   return catalog.products.find(p => p.id === id && p.active) || null;
 }
 
+function canonicalProductPath(product) {
+  if (!product || typeof product.id !== "string") return "";
+  const configured = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
+  const safeConfigured = configured && !configured.includes("..") && !configured.includes("?")
+    && !configured.includes("#") && !/^https?:\/\//i.test(configured)
+    && /^[a-zA-Z0-9._/-]+\.html$/.test(configured)
+    ? (configured.startsWith("/") ? configured : "/" + configured)
+    : "";
+  if (safeConfigured) return safeConfigured;
+
+  const knownStaticPages = {
+    "beard-20": "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html",
+    "eyebrows-35": "/realistic-eyebrows-asset.html",
+    "evoxlelutka": "/Lelutka-Evox-Skin-Templates-5-Tones.html",
+    "llevox": "/Solene-Lelutka-EvoX-Body-Skin-Templates.html"
+  };
+  return knownStaticPages[product.id] || "";
+}
+
 async function paypalToken(env) {
   if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) throw new Error("PayPal credentials are not configured.");
   const credentials = btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_SECRET}`);
@@ -411,6 +430,13 @@ async function renderProductPage(request, env, url) {
   const product = getProduct(catalog, id);
   if (!product) return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
 
+  // Redirect legacy query-string URLs to the product's permanent static URL.
+  // This prevents duplicate indexable versions of the same product.
+  const canonicalPath = canonicalProductPath(product);
+  if (canonicalPath) {
+    return Response.redirect(new URL(canonicalPath, "https://shopliannax.com").toString(), 301);
+  }
+
   // Fetch the static product-page layout directly from the repository.
   // This avoids requesting /product.html on the shop domain, which could re-enter this Worker route.
   const shellUrl = "https://raw.githubusercontent.com/LiannaXpixel/design/main/product.html";
@@ -461,14 +487,36 @@ async function renderProductPage(request, env, url) {
 
 async function renderDynamicSitemap(request, env) {
   const catalog = await readCatalog(env);
-  const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
-  const urls = staticPaths.map(path => "<url><loc>" + xmlEscape(new URL(path, "https://shopliannax.com").toString()) + "</loc></url>");
-  for (const product of catalog.products.filter(p => p && p.active)) {
-    const loc = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
-    urls.push("<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0, 10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>");
+  const base = "https://shopliannax.com";
+  const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/Lelutka-Evox-Skin-Templates-5-Tones.html", "/Solene-Lelutka-EvoX-Body-Skin-Templates.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
+  const included = new Set();
+  const urls = [];
+  const addUrl = (path, priority = "0.7") => {
+    if (!path || included.has(path)) return;
+    included.add(path);
+    const loc = xmlEscape(new URL(path, base).toString());
+    urls.push("<url><loc>" + loc + "</loc><changefreq>weekly</changefreq><priority>" + priority + "</priority></url>");
+  };
+
+  for (const path of staticPaths) addUrl(path, path === "/" ? "1.0" : "0.7");
+
+  // Prefer each product's dedicated static detail page when one is configured.
+  // Use the Worker-rendered URL only for products without a dedicated page.
+  for (const product of catalog.products.filter(p => p && p.active && p.id)) {
+    const canonicalPath = canonicalProductPath(product);
+    if (canonicalPath) addUrl(canonicalPath, "0.8");
+    else addUrl("/product.html?id=" + encodeURIComponent(product.id), "0.8");
   }
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>";
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" } });
+
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls.join("\n") + "\n</urlset>";
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=300, s-maxage=300",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
 }
 
 async function publicAsset(request, env) {
@@ -493,7 +541,7 @@ export default {
         const products = catalog.products
           .filter(p => p && p.active)
           .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
-            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: canonicalProductPath({ id, detailUrl }) || detailUrl || ""
           }));
         return withCors(json({ products }), request, env);
       }
