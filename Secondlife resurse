@@ -318,7 +318,7 @@
         background: var(--secondary-color);
     }
 
-    /* PAYHIP POPUP */
+    /* CHECKOUT POPUP */
     .checkout-overlay {
         position: fixed;
         inset: 0;
@@ -775,7 +775,7 @@
 <button class="close-image" onclick="closeImage()">×</button>
 <img alt="" id="popupImage" loading="lazy" src=""/>
 </div>
-<!-- PAYHIP POPUP -->
+<!-- CHECKOUT POPUP -->
 <div class="checkout-overlay" id="checkoutOverlay">
 <div class="checkout-popup">
 <button class="close-popup" onclick="closeCheckout()">×</button>
