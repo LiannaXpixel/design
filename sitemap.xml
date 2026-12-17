@@ -55,6 +55,13 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://shopliannax.com/product.html?id=aveline</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=product-images%2F1795780367432-Aveline---Lelutka-EvoX-Skin.png</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://shopliannax.com/product.html?id=evoxlelutka</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
@@ -74,12 +81,5 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=product-images%2F1795713802201-Solene-Skin-Psd.png</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=aveline</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=product-images%2F1795780367432-Aveline---Lelutka-EvoX-Skin.png</image:loc></image:image>
   </url>
 </urlset>
