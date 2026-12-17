@@ -461,14 +461,41 @@ async function renderProductPage(request, env, url) {
 
 async function renderDynamicSitemap(request, env) {
   const catalog = await readCatalog(env);
-  const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
-  const urls = staticPaths.map(path => "<url><loc>" + xmlEscape(new URL(path, "https://shopliannax.com").toString()) + "</loc></url>");
-  for (const product of catalog.products.filter(p => p && p.active)) {
-    const loc = "https://shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
-    urls.push("<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0, 10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>");
+  const base = "https://shopliannax.com";
+  const staticPaths = ["/", "/products.html", "/realistic-eyebrows-asset.html", "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html", "/Lelutka-Evox-Skin-Templates-5-Tones.html", "/Solene-Lelutka-EvoX-Body-Skin-Templates.html", "/contact.html", "/faq.html", "/policy.html", "/license.html"];
+  const included = new Set();
+  const urls = [];
+  const addUrl = (path, priority = "0.7") => {
+    if (!path || included.has(path)) return;
+    included.add(path);
+    const loc = xmlEscape(new URL(path, base).toString());
+    urls.push("<url><loc>" + loc + "</loc><changefreq>weekly</changefreq><priority>" + priority + "</priority></url>");
+  };
+
+  for (const path of staticPaths) addUrl(path, path === "/" ? "1.0" : "0.7");
+
+  // Prefer each product's dedicated static detail page when one is configured.
+  // Use the Worker-rendered URL only for products without a dedicated page.
+  for (const product of catalog.products.filter(p => p && p.active && p.id)) {
+    const detail = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
+    const safeDetailPath = detail && !detail.includes("..") && !detail.includes("?")
+      && !detail.includes("#") && !/^https?:\/\//i.test(detail)
+      && /^[a-zA-Z0-9._/-]+\.html$/.test(detail)
+      ? (detail.startsWith("/") ? detail : "/" + detail)
+      : "";
+    if (safeDetailPath) addUrl(safeDetailPath, "0.8");
+    else addUrl("/product.html?id=" + encodeURIComponent(product.id), "0.8");
   }
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>";
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" } });
+
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls.join("\n") + "\n</urlset>";
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=300, s-maxage=300",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
 }
 
 async function publicAsset(request, env) {
