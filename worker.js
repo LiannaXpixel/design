@@ -327,6 +327,185 @@ async function adminLogin(request, env) {
   return json({ token: await createAdminSession(env), expiresIn: SESSION_TTL });
 }
 
+
+function generatedSlug(p) {
+  const name = String(p.name || p.id).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return (name || "product") + "-" + p.id + ".html";
+}
+function generatedPage(p) {
+  const url = "https://shopliannax.com/" + p.detailUrl;
+  const title = String(p.seoTitle || p.name + " | ShopLiannaX");
+  const desc = String(p.seoDescription || p.description || p.name).replace(/\\s+/g, " ").slice(0, 160);
+  const imgs = (p.images || []).filter(Boolean).slice(0, 12).map(function (src) {
+    if (/^https?:\\/\\//i.test(src)) return src;
+    if (String(src).indexOf("product-images/") === 0) return "https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=" + encodeURIComponent(src);
+    return "https://shopliannax.com/" + String(src).replace(/^\\/+/, "");
+  });
+  const imageTags = imgs.map(function (src) { return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(p.name) + '" style="max-width:100%;height:auto">'; }).join("");
+  const schema = {"@context":"https://schema.org","@type":"Product","name":p.name,"description":desc,"sku":p.id,"image":imgs,"offers":{"@type":"Offer","url":url,"priceCurrency":p.currency || "USD","price":p.amount,"availability":"https://schema.org/InStock"}};
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + escapeHtml(title) + '</title><meta name="description" content="' + escapeHtml(desc) + '">' +
+    '<meta name="robots" content="index,follow"><link rel="canonical" href="' + escapeHtml(url) + '">' +
+    '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
+    '<meta property="og:description" content="' + escapeHtml(desc) + '"><meta property="og:url" content="' + escapeHtml(url) + '">' +
+    (imgs[0] ? '<meta property="og:image" content="' + escapeHtml(imgs[0]) + '">' : '') +
+    '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\\\u003c') + '</script>' +
+    '<style>body{background:#0b0b0b;color:#b8a79d;font:16px Arial;line-height:1.7;margin:0}main{max-width:1100px;margin:40px auto;padding:24px}.box{display:grid;grid-template-columns:1fr 1fr;gap:30px;background:#151515;padding:24px;border-radius:18px}.price{color:#ff8bc4;font-size:26px}.buy{display:inline-block;background:#ff0077;color:white;padding:12px 25px;border-radius:24px;text-decoration:none}@media(max-width:700px){.box{grid-template-columns:1fr}}</style>' +
+    '</head><body><main><p><a href="https://shopliannax.com/products.html">All products</a></p><article class="box"><section>' + imageTags + '</section><section><h1>' + escapeHtml(p.name) + '</h1><div class="price">
+  if (url.pathname === "/admin/login" && request.method === "POST") return adminLogin(request, env);
+  if (!(await verifyAdmin(request, env))) return json({ error: "Unauthorized." }, 401);
+
+  if (url.pathname === "/admin/catalog" && request.method === "GET") {
+    const catalog = await readCatalog(env);
+    return json(catalog);
+  }
+
+  if (url.pathname === "/admin/catalog" && request.method === "PUT") {
+    const body = await request.json();
+    if (!Array.isArray(body.products) || body.products.length > 500) return json({error:"Invalid catalog."},400);
+    const previous = await readCatalog(env);
+    const products = body.products.map(function(p) {
+      const old = previous.products.find(function(x){return x.id === p.id;});
+      const item = {...p};
+      if (!item.detailUrl && old && old.detailUrl) item.detailUrl = old.detailUrl;
+      if (!item.detailUrl) { item.detailUrl = generatedSlug(item); item.generatedPage = true; }
+      else if (old && old.generatedPage && item.detailUrl === old.detailUrl) item.generatedPage = true;
+      item.seoTitle = String(item.seoTitle || item.name + " | ShopLiannaX");
+      item.seoDescription = String(item.seoDescription || item.description || item.name).replace(/\\s+/g," ").slice(0,160);
+      return item;
+    });
+    const ids = new Set();
+    for (const p of products) { if (!validProduct(p) || ids.has(p.id)) return json({error:"Invalid product data or duplicate ID."},400); ids.add(p.id); }
+    const catalog = {version:1,currency:CURRENCY,products:products};
+    await writeCatalog(env,catalog);
+    try { const publishing = await githubPublish(env,catalog,previous); return json({success:true,catalog:catalog,publishing:publishing}); }
+    catch (error) { await writeCatalog(env,previous); throw error; }
+  }
+
+  if (url.pathname === "/admin/upload" && request.method === "POST") {
+    const form = await request.formData();
+    const file = form.get("file");
+    const kind = String(form.get("kind") || "");
+    if (!(file instanceof File) || !file.size) return json({ error: "Select a file to upload." }, 400);
+    if (file.size > 100 * 1024 * 1024) return json({ error: "Maximum upload size is 100 MB." }, 413);
+    const isImage = kind === "image";
+    if (!isImage && kind !== "archive") return json({ error: "Invalid upload type." }, 400);
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const allowed = isImage ? ["jpg","jpeg","png","webp","gif"] : ["zip","rar","7z","psd"];
+    if (!allowed.includes(ext)) return json({ error: "Unsupported file extension." }, 400);
+    if (isImage && !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return json({ error: "Invalid image MIME type." }, 400);
+    const safeName = file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
+    const key = (isImage ? "product-images/" : "product-files/") + Date.now() + "-" + safeName;
+    await env.produse.put(key, file.stream(), {
+      httpMetadata: { contentType: isImage ? file.type : "application/octet-stream" }
+    });
+    return json({ success: true, key, url: isImage ? new URL("/asset?key=" + encodeURIComponent(key), request.url).toString() : null });
+  }
+
+  if (url.pathname === "/admin/product" && request.method === "DELETE") {
+    const id = url.searchParams.get("id");
+    const previous = await readCatalog(env);
+    const next = previous.products.filter(function(p){return p.id !== id;});
+    if (next.length === previous.products.length) return json({error:"Product not found."},404);
+    const catalog = {version:1,currency:CURRENCY,products:next};
+    await writeCatalog(env,catalog);
+    try { const publishing = await githubPublish(env,catalog,previous); return json({success:true,publishing:publishing}); }
+    catch (error) { await writeCatalog(env,previous); throw error; }
+  }
+  return json({ error: "Not found." }, 404);
+}
+
+async function publicAsset(request, env) {
+  const key = new URL(request.url).searchParams.get("key") || "";
+  if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
+  const object = await env.produse.get(key);
+  if (!object) return new Response("Not found.", { status: 404 });
+  const headers = new Headers(object.httpMetadata);
+  headers.set("Cache-Control", "public, max-age=3600");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(object.body, { headers });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders(request, env) });
+    try {
+      if (url.pathname.startsWith("/admin/")) return withCors(await adminApi(request, env, url), request, env);
+      if (url.pathname === "/catalog" && request.method === "GET") {
+        const catalog = await readCatalog(env);
+        const products = catalog.products
+          .filter(p => p && p.active)
+          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+          }));
+        return withCors(json({ products }), request, env);
+      }
+      if (url.pathname === "/asset" && request.method === "GET") return publicAsset(request, env);
+      if (request.method === "GET" && url.pathname === "/") {
+        const catalog = await readCatalog(env);
+        const product = getProduct(catalog, url.searchParams.get("product"));
+        return product ? checkoutHtml(env, product) : new Response("Product not found.", { status: 404 });
+      }
+      if (request.method === "POST" && url.pathname === "/create-pp-order") return await createOrder(request, env);
+      if (request.method === "POST" && url.pathname === "/verify-pp") return await verifyOrder(request, env);
+      if (request.method === "GET" && url.pathname === "/download") return await downloadFile(request, env);
+      return new Response("Not found.", { status: 404 });
+    } catch (error) {
+      console.error("Worker error:", error);
+      return json({ error: error.message || "Server error." }, 500);
+    }
+  }
+}; + escapeHtml(p.amount) + ' ' + escapeHtml(p.currency || "USD") + '</div><a class="buy" href="https://plata-shopliannax.slleek-estetique.workers.dev/?product=' + encodeURIComponent(p.id) + '">BUY NOW</a><p>' + escapeHtml(p.description || "") + '</p></section></article></main></body></html>';
+}
+async function githubPublish(env, catalog, previous) {
+  if (!env.GITHUB_TOKEN) throw new Error("Missing GITHUB_TOKEN secret in Worker.");
+  const owner = env.GITHUB_OWNER || "LiannaXpixel", repo = env.GITHUB_REPO || "design", branch = env.GITHUB_BRANCH || "main";
+  async function api(path, options) {
+    const response = await fetch("https://api.github.com/repos/" + owner + "/" + repo + path, {
+      ...(options || {}),
+      headers: {"Accept":"application/vnd.github+json","Authorization":"Bearer " + env.GITHUB_TOKEN,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...((options && options.headers) || {})}
+    });
+    const data = await response.json().catch(function(){return {};});
+    if (!response.ok) throw new Error("GitHub API " + response.status + ": " + (data.message || "request failed"));
+    return data;
+  }
+  const ref = await api("/git/ref/heads/" + encodeURIComponent(branch));
+  const parentSha = ref.object.sha;
+  const parent = await api("/git/commits/" + parentSha);
+  const raw = await fetch("https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/sitemap.xml", {cache:"no-store"});
+  if (!raw.ok) throw new Error("Cannot read sitemap.xml from GitHub.");
+  let sitemap = await raw.text();
+  const oldUrls = (previous.products || []).filter(function(p){return p.detailUrl;}).map(function(p){return "https://shopliannax.com/" + p.detailUrl;});
+  const newProducts = catalog.products.filter(function(p){return p.active && p.detailUrl;});
+  const managed = new Set(oldUrls.concat(newProducts.map(function(p){return "https://shopliannax.com/" + p.detailUrl;})));
+  sitemap = sitemap.replace(/<url\\b[\\s\\S]*?<\\/url>/g, function(block) {
+    const match = block.match(/<loc>(.*?)<\\/loc>/);
+    return match && managed.has(match[1].trim()) ? "" : block;
+  });
+  const tree = [];
+  for (const p of newProducts) {
+    if (p.generatedPage) {
+      if (!/^[a-z0-9][a-z0-9-]{1,109}\\.html$/.test(p.detailUrl)) throw new Error("Invalid generated filename.");
+      tree.push({path:p.detailUrl,mode:"100644",type:"blob",content:generatedPage(p)});
+    }
+    const imgs = (p.images || []).filter(Boolean).map(function(src){
+      const u = /^https?:\\/\\//i.test(src) ? src : "https://shopliannax.com/" + src;
+      return "<image:image><image:loc>" + escapeHtml(u) + "</image:loc></image:image>";
+    }).join("");
+    const entry = "<url><loc>https://shopliannax.com/" + escapeHtml(p.detailUrl) + "</loc><lastmod>" + new Date().toISOString().slice(0,10) + "</lastmod>" + imgs + "</url>";
+    sitemap = sitemap.replace("</urlset>", entry + "</urlset>");
+  }
+  for (const p of (previous.products || [])) {
+    if (p.generatedPage && p.detailUrl && !newProducts.some(function(x){return x.id === p.id;})) tree.push({path:p.detailUrl,mode:"100644",type:"blob",sha:null});
+  }
+  tree.push({path:"sitemap.xml",mode:"100644",type:"blob",content:sitemap});
+  const nextTree = await api("/git/trees",{method:"POST",body:JSON.stringify({base_tree:parent.tree.sha,tree:tree})});
+  const commit = await api("/git/commits",{method:"POST",body:JSON.stringify({message:"Generate product SEO pages and update sitemap",tree:nextTree.sha,parents:[parentSha]})});
+  await api("/git/refs/heads/" + encodeURIComponent(branch),{method:"PATCH",body:JSON.stringify({sha:commit.sha,force:false})});
+  return {commit:commit.sha,generatedPages:newProducts.filter(function(p){return p.generatedPage;}).length};
+}
+
 async function adminApi(request, env, url) {
   if (url.pathname === "/admin/login" && request.method === "POST") return adminLogin(request, env);
   if (!(await verifyAdmin(request, env))) return json({ error: "Unauthorized." }, 401);
