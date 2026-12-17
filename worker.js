@@ -146,6 +146,25 @@ function getProduct(catalog, id) {
   return catalog.products.find(p => p.id === id && p.active) || null;
 }
 
+function canonicalProductPath(product) {
+  if (!product || typeof product.id !== "string") return "";
+  const configured = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
+  const safeConfigured = configured && !configured.includes("..") && !configured.includes("?")
+    && !configured.includes("#") && !/^https?:\/\//i.test(configured)
+    && /^[a-zA-Z0-9._/-]+\.html$/.test(configured)
+    ? (configured.startsWith("/") ? configured : "/" + configured)
+    : "";
+  if (safeConfigured) return safeConfigured;
+
+  const knownStaticPages = {
+    "beard-20": "/20-Realistic-Beard-Overlays-4K-PNG-True-Alpha.html",
+    "eyebrows-35": "/realistic-eyebrows-asset.html",
+    "evoxlelutka": "/Lelutka-Evox-Skin-Templates-5-Tones.html",
+    "llevox": "/Solene-Lelutka-EvoX-Body-Skin-Templates.html"
+  };
+  return knownStaticPages[product.id] || "";
+}
+
 async function paypalToken(env) {
   if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) throw new Error("PayPal credentials are not configured.");
   const credentials = btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_SECRET}`);
@@ -413,14 +432,9 @@ async function renderProductPage(request, env, url) {
 
   // Redirect legacy query-string URLs to the product's permanent static URL.
   // This prevents duplicate indexable versions of the same product.
-  const detail = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
-  const safeDetailPath = detail && !detail.includes("..") && !detail.includes("?")
-    && !detail.includes("#") && !/^https?:\/\//i.test(detail)
-    && /^[a-zA-Z0-9._/-]+\.html$/.test(detail)
-    ? (detail.startsWith("/") ? detail : "/" + detail)
-    : "";
-  if (safeDetailPath) {
-    return Response.redirect(new URL(safeDetailPath, "https://shopliannax.com").toString(), 301);
+  const canonicalPath = canonicalProductPath(product);
+  if (canonicalPath) {
+    return Response.redirect(new URL(canonicalPath, "https://shopliannax.com").toString(), 301);
   }
 
   // Fetch the static product-page layout directly from the repository.
@@ -489,13 +503,8 @@ async function renderDynamicSitemap(request, env) {
   // Prefer each product's dedicated static detail page when one is configured.
   // Use the Worker-rendered URL only for products without a dedicated page.
   for (const product of catalog.products.filter(p => p && p.active && p.id)) {
-    const detail = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
-    const safeDetailPath = detail && !detail.includes("..") && !detail.includes("?")
-      && !detail.includes("#") && !/^https?:\/\//i.test(detail)
-      && /^[a-zA-Z0-9._/-]+\.html$/.test(detail)
-      ? (detail.startsWith("/") ? detail : "/" + detail)
-      : "";
-    if (safeDetailPath) addUrl(safeDetailPath, "0.8");
+    const canonicalPath = canonicalProductPath(product);
+    if (canonicalPath) addUrl(canonicalPath, "0.8");
     else addUrl("/product.html?id=" + encodeURIComponent(product.id), "0.8");
   }
 
@@ -532,7 +541,7 @@ export default {
         const products = catalog.products
           .filter(p => p && p.active)
           .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
-            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: canonicalProductPath({ id, detailUrl }) || detailUrl || ""
           }));
         return withCors(json({ products }), request, env);
       }
