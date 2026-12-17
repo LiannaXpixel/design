@@ -407,7 +407,7 @@ function renderProductHtml(product) {
       else if (old?.generatedPage && product.detailUrl === old.detailUrl) product.generatedPage = true;
       else product.generatedPage = Boolean(product.generatedPage);
       product.seoTitle = String(product.seoTitle || (product.name + " | ShopLiannaX")).trim();
-      product.seoDescription = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\\s+/g, " ").trim().slice(0, 300);
+      product.seoDescription = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\s+/g, " ").trim().slice(0, 300);
       return product;
     });
     const ids = new Set();
