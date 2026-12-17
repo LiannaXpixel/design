@@ -327,6 +327,241 @@ async function adminLogin(request, env) {
   return json({ token: await createAdminSession(env), expiresIn: SESSION_TTL });
 }
 
+
+
+function githubSlug(product) {
+  const base = String(product.name || product.id).normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55);
+  return (base || "product") + "-" + product.id + ".html";
+}
+function productPageUrl(product) { return "https://shopliannax.com/" + product.detailUrl; }
+function productImageUrl(value) {
+  const image = String(value || "");
+  if (/^https?:\/\//i.test(image)) return image;
+  if (image.startsWith("product-images/")) return "https://plata-shopliannax.slleek-estetique.workers.dev/asset?key=" + encodeURIComponent(image);
+  return "https://shopliannax.com/" + image.replace(/^\/+/, "");
+}
+function htmlDescription(value) {
+  return String(value || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+    .map(line => /^[-*]\s+/.test(line) ? "<li>" + escapeHtml(line.replace(/^[-*]\s+/, "")) + "</li>" : "<p>" + escapeHtml(line) + "</p>")
+    .join("\n").replace(/(?:<li>[\s\S]*?<\/li>\n?)+/g, block => "<ul>" + block + "</ul>");
+}
+function renderProductHtml(product) {
+  const canonical = productPageUrl(product);
+  const title = String(product.seoTitle || (product.name + " | ShopLiannaX")).trim();
+  const description = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\s+/g, " ").trim().slice(0, 300);
+  const images = (product.images || []).filter(Boolean).slice(0, 12);
+  const imageUrls = images.map(productImageUrl);
+  const gallery = imageUrls.length ? imageUrls.map((src, i) =>
+    '<figure><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(product.name + " preview " + (i + 1)) + '" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + '></figure>'
+  ).join("\n") : '<div class="no-image">Product preview</div>';
+  const longText = product.longDescription || product.description || product.shortDescription || "";
+  const schema = {
+    "@context": "https://schema.org", "@type": "Product", name: product.name,
+    description: description, sku: product.id, image: imageUrls,
+    brand: { "@type": "Brand", name: "ShopLiannaX" },
+    offers: { "@type": "Offer", url: canonical, priceCurrency: product.currency || "USD",
+      price: String(product.amount), availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition" }
+  };
+  const schemaJson = JSON.stringify(schema).replace(/</g, "\\u003c");
+  return [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>' + escapeHtml(title) + '</title>',
+    '<meta name="description" content="' + escapeHtml(description) + '">',
+    '<meta name="robots" content="index,follow">',
+    '<link rel="canonical" href="' + escapeHtml(canonical) + '">',
+    '<meta property="og:type" content="product"><meta property="og:site_name" content="ShopLiannaX">',
+    '<meta property="og:title" content="' + escapeHtml(title) + '"><meta property="og:description" content="' + escapeHtml(description) + '">',
+    '<meta property="og:url" content="' + escapeHtml(canonical) + '">',
+    (imageUrls[0] ? '<meta property="og:image" content="' + escapeHtml(imageUrls[0]) + '">' : ''),
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + escapeHtml(title) + '">',
+    '<meta name="twitter:description" content="' + escapeHtml(description) + '">',
+    (imageUrls[0] ? '<meta name="twitter:image" content="' + escapeHtml(imageUrls[0]) + '">' : ''),
+    '<script type="application/ld+json">' + schemaJson + '</script>',
+    '<style>:root{color-scheme:dark;--pink:#ff0077;--bg:#0b0b0b;--panel:#151515;--text:#b8a79d;--gold:#d6b8a6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif;line-height:1.7}a{color:#f3b4d2}.top{padding:18px 5%;border-bottom:1px solid #252525}.top a{text-decoration:none;color:#d6b8a6}main{width:min(1100px,94%);margin:38px auto 70px}.crumb{font-size:13px;margin-bottom:20px}.card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--panel);border:1px solid #252525;border-radius:22px;overflow:hidden}.gallery{padding:22px;display:grid;gap:14px;align-content:start}.gallery figure{margin:0;min-height:180px;background:#101010;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}.gallery img{display:block;width:100%;height:auto;max-height:680px;object-fit:contain}.no-image{padding:70px;text-align:center}.content{padding:32px}.content h1{font-size:30px;line-height:1.25;color:var(--gold);margin:0 0 15px}.price{font-size:27px;color:#ff8bc4;font-weight:700;margin:18px 0}.buy{display:inline-block;background:var(--pink);color:white;text-decoration:none;padding:13px 28px;border-radius:28px;font-weight:700;margin:5px 0 24px}.description p{margin:0 0 14px}.description ul{padding-left:22px}.footer{border-top:1px solid #292323;padding:22px 5%;text-align:center;font-size:13px}@media(max-width:760px){.card{grid-template-columns:1fr}.content{padding:24px}.content h1{font-size:25px}.gallery{padding:14px}}</style>',
+    '</head><body><header class="top"><a href="https://shopliannax.com/">ShopLiannaX</a></header><main>',
+    '<nav class="crumb"><a href="https://shopliannax.com/products.html">All products</a> / ' + escapeHtml(product.name) + '</nav>',
+    '<article class="card"><section class="gallery" aria-label="Product images">' + gallery + '</section>',
+    '<section class="content"><h1>' + escapeHtml(product.name) + '</h1>',
+    '<div class="price">
+  if (url.pathname === "/admin/login" && request.method === "POST") return adminLogin(request, env);
+  if (!(await verifyAdmin(request, env))) return json({ error: "Unauthorized." }, 401);
+
+  if (url.pathname === "/admin/catalog" && request.method === "GET") {
+    const catalog = await readCatalog(env);
+    return json(catalog);
+  }
+
+  if (url.pathname === "/admin/catalog" && request.method === "PUT") {
+    const body = await request.json();
+    if (!Array.isArray(body.products) || body.products.length > 500) return json({ error: "Invalid catalog." }, 400);
+    const previousCatalog = await readCatalog(env);
+    const products = body.products.map(p => {
+      const old = previousCatalog.products.find(x => x.id === p.id);
+      const product = { ...p };
+      if (!product.detailUrl && old?.detailUrl) product.detailUrl = old.detailUrl;
+      if (!product.detailUrl) { product.detailUrl = githubSlug(product); product.generatedPage = true; }
+      else if (old?.generatedPage && product.detailUrl === old.detailUrl) product.generatedPage = true;
+      else product.generatedPage = Boolean(product.generatedPage);
+      product.seoTitle = String(product.seoTitle || (product.name + " | ShopLiannaX")).trim();
+      product.seoDescription = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\\s+/g, " ").trim().slice(0, 300);
+      return product;
+    });
+    const ids = new Set();
+    for (const p of products) {
+      if (!validProduct(p) || ids.has(p.id)) return json({ error: "Invalid product data or duplicate ID." }, 400);
+      ids.add(p.id);
+    }
+    const catalog = { version: 1, currency: CURRENCY, products };
+    await writeCatalog(env, catalog);
+    try {
+      const publishing = await publishCatalogPages(env, catalog, previousCatalog);
+      return json({ success: true, catalog, publishing });
+    } catch (error) {
+      await writeCatalog(env, previousCatalog);
+      throw error;
+    }
+  }
+
+  if (url.pathname === "/admin/upload" && request.method === "POST") {
+    const form = await request.formData();
+    const file = form.get("file");
+    const kind = String(form.get("kind") || "");
+    if (!(file instanceof File) || !file.size) return json({ error: "Select a file to upload." }, 400);
+    if (file.size > 100 * 1024 * 1024) return json({ error: "Maximum upload size is 100 MB." }, 413);
+    const isImage = kind === "image";
+    if (!isImage && kind !== "archive") return json({ error: "Invalid upload type." }, 400);
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const allowed = isImage ? ["jpg","jpeg","png","webp","gif"] : ["zip","rar","7z","psd"];
+    if (!allowed.includes(ext)) return json({ error: "Unsupported file extension." }, 400);
+    if (isImage && !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return json({ error: "Invalid image MIME type." }, 400);
+    const safeName = file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
+    const key = (isImage ? "product-images/" : "product-files/") + Date.now() + "-" + safeName;
+    await env.produse.put(key, file.stream(), {
+      httpMetadata: { contentType: isImage ? file.type : "application/octet-stream" }
+    });
+    return json({ success: true, key, url: isImage ? new URL("/asset?key=" + encodeURIComponent(key), request.url).toString() : null });
+  }
+
+  if (url.pathname === "/admin/product" && request.method === "DELETE") {
+    const id = url.searchParams.get("id");
+    const catalog = await readCatalog(env);
+    const next = catalog.products.filter(p => p.id !== id);
+    if (next.length === catalog.products.length) return json({ error: "Product not found." }, 404);
+    const updated = { version: 1, currency: CURRENCY, products: next };
+    await writeCatalog(env, updated);
+    try {
+      const publishing = await publishCatalogPages(env, updated, catalog);
+      return json({ success: true, publishing });
+    } catch (error) {
+      await writeCatalog(env, catalog);
+      throw error;
+    }
+  }
+  return json({ error: "Not found." }, 404);
+}
+
+async function publicAsset(request, env) {
+  const key = new URL(request.url).searchParams.get("key") || "";
+  if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
+  const object = await env.produse.get(key);
+  if (!object) return new Response("Not found.", { status: 404 });
+  const headers = new Headers(object.httpMetadata);
+  headers.set("Cache-Control", "public, max-age=3600");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(object.body, { headers });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders(request, env) });
+    try {
+      if (url.pathname.startsWith("/admin/")) return withCors(await adminApi(request, env, url), request, env);
+      if (url.pathname === "/catalog" && request.method === "GET") {
+        const catalog = await readCatalog(env);
+        const products = catalog.products
+          .filter(p => p && p.active)
+          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+          }));
+        return withCors(json({ products }), request, env);
+      }
+      if (url.pathname === "/asset" && request.method === "GET") return publicAsset(request, env);
+      if (request.method === "GET" && url.pathname === "/") {
+        const catalog = await readCatalog(env);
+        const product = getProduct(catalog, url.searchParams.get("product"));
+        return product ? checkoutHtml(env, product) : new Response("Product not found.", { status: 404 });
+      }
+      if (request.method === "POST" && url.pathname === "/create-pp-order") return await createOrder(request, env);
+      if (request.method === "POST" && url.pathname === "/verify-pp") return await verifyOrder(request, env);
+      if (request.method === "GET" && url.pathname === "/download") return await downloadFile(request, env);
+      return new Response("Not found.", { status: 404 });
+    } catch (error) {
+      console.error("Worker error:", error);
+      return json({ error: error.message || "Server error." }, 500);
+    }
+  }
+}; + escapeHtml(product.amount) + ' ' + escapeHtml(product.currency || "USD") + '</div>',
+    '<a class="buy" href="https://plata-shopliannax.slleek-estetique.workers.dev/?product=' + encodeURIComponent(product.id) + '">BUY NOW</a>',
+    '<div class="description">' + htmlDescription(longText) + '</div></section></article></main>',
+    '<footer class="footer">© ShopLiannaX</footer></body></html>'
+  ].join("\n");
+}
+async function githubRequest(env, path, options = {}) {
+  if (!env.GITHUB_TOKEN) throw new Error("Automatic product pages are not configured: add the GITHUB_TOKEN secret to the Cloudflare Worker.");
+  const owner = env.GITHUB_OWNER || "LiannaXpixel", repo = env.GITHUB_REPO || "design";
+  const response = await fetch("https://api.github.com/repos/" + owner + "/" + repo + path, {
+    ...options,
+    headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + env.GITHUB_TOKEN,
+      "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("GitHub publishing failed (" + response.status + "): " + (data.message || "Unknown API error."));
+  return data;
+}
+async function publishCatalogPages(env, catalog, previousCatalog) {
+  const branch = env.GITHUB_BRANCH || "main";
+  const ref = await githubRequest(env, "/git/ref/heads/" + encodeURIComponent(branch));
+  const parentSha = ref.object.sha;
+  const parentCommit = await githubRequest(env, "/git/commits/" + parentSha);
+  const rawSitemap = await fetch("https://raw.githubusercontent.com/" + (env.GITHUB_OWNER || "LiannaXpixel") + "/" + (env.GITHUB_REPO || "design") + "/" + branch + "/sitemap.xml", { cache: "no-store" });
+  if (!rawSitemap.ok) throw new Error("Could not read the current sitemap.xml from GitHub.");
+  let sitemap = await rawSitemap.text();
+  const active = catalog.products.filter(p => p && p.active);
+  const previousGenerated = (previousCatalog?.products || []).filter(p => p && p.generatedPage && p.detailUrl);
+  const currentGenerated = active.filter(p => p.generatedPage && p.detailUrl);
+  const tree = [];
+  for (const product of currentGenerated) {
+    if (!/^[a-z0-9][a-z0-9-]{1,63}\.html$/.test(product.detailUrl)) throw new Error("Unsafe generated product page filename for " + product.id + ".");
+    tree.push({ path: product.detailUrl, mode: "100644", type: "blob", content: renderProductHtml(product) });
+  }
+  for (const oldProduct of previousGenerated) {
+    if (!currentGenerated.some(p => p.id === oldProduct.id) && /^[a-z0-9][a-z0-9-]{1,63}\.html$/.test(oldProduct.detailUrl)) {
+      tree.push({ path: oldProduct.detailUrl, mode: "100644", type: "blob", sha: null });
+    }
+  }
+  const productUrls = active.filter(p => p.detailUrl && /\.html$/i.test(p.detailUrl));
+  const existingLocs = new Set(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1].trim()));
+  const sitemapEntries = [];
+  for (const product of productUrls) {
+    const loc = productPageUrl(product);
+    if (!existingLocs.has(loc)) {
+      const images = (product.images || []).filter(Boolean).map(src => "<image:image><image:loc>" + escapeHtml(productImageUrl(src)) + "</image:loc></image:image>").join("");
+      sitemapEntries.push("<url><loc>" + escapeHtml(loc) + "</loc><lastmod>" + new Date().toISOString().slice(0,10) + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>" + images + "</url>");
+    }
+  }
+  if (sitemapEntries.length) sitemap = sitemap.replace("</urlset>", sitemapEntries.join("\n") + "\n</urlset>");
+  tree.push({ path: "sitemap.xml", mode: "100644", type: "blob", content: sitemap });
+  const newTree = await githubRequest(env, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: parentCommit.tree.sha, tree }) });
+  const commit = await githubRequest(env, "/git/commits", { method: "POST", body: JSON.stringify({ message: "Generate SEO product pages and update sitemap", tree: newTree.sha, parents: [parentSha] }) });
+  await githubRequest(env, "/git/refs/heads/" + encodeURIComponent(branch), { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
+  return { commit: commit.sha, generatedPages: currentGenerated.length, sitemapUpdated: true };
+}
+
 async function adminApi(request, env, url) {
   if (url.pathname === "/admin/login" && request.method === "POST") return adminLogin(request, env);
   if (!(await verifyAdmin(request, env))) return json({ error: "Unauthorized." }, 401);
