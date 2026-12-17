@@ -293,8 +293,10 @@ ${images[0] ? `<meta name="twitter:image" content="${escapeHtml(images[0])}">` :
 <script type="application/ld+json">${jsonLd}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#e5e5e5;font:16px Arial,sans-serif}
-nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:20px;background:#111}
-nav a{color:#d6b8a6;text-decoration:none}.product{max-width:1100px;margin:48px auto;padding:24px}
+.main-menu{width:100%;display:flex;justify-content:center;align-items:center;gap:18px;padding:22px 15px;background:#111;border-top:1px solid #1d1d1d;border-bottom:1px solid #1d1d1d;flex-wrap:wrap}
+.main-menu a{color:#b8a79d;text-decoration:none;padding:12px 22px;border-radius:14px;background:#171717;border:1px solid #252525;transition:.3s;font-weight:bold}
+.main-menu a:hover{background:#ff0077;border-color:#ff0077;transform:translateY(-2px)}
+.product{max-width:1100px;margin:48px auto;padding:24px}
 .card{display:flex;flex-direction:column;background:#151515;border:1px solid #252525;border-radius:20px;overflow:hidden}
 .gallery{position:relative;width:100%;height:700px;overflow:hidden;background:#151515}
 .gallery-images,.gallery-image{position:absolute;inset:0;width:100%;height:100%}
@@ -305,22 +307,26 @@ nav a{color:#d6b8a6;text-decoration:none}.product{max-width:1100px;margin:48px a
 .gallery-nav button{width:42px;height:42px;margin:0 16px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:28px;cursor:pointer;pointer-events:auto}
 .content{padding:24px}
 h1{margin:0 0 12px;color:#d6b8a6;font-size:clamp(28px,4vw,42px);line-height:1.2;text-align:center}
-.price{font-size:26px;margin:8px 0 14px;color:#ff8bc4;font-weight:bold;text-align:center}
-.buy{display:block;width:320px;max-width:100%;margin:0 auto 30px;background:#ff0077;color:white;text-align:center;text-decoration:none;font-weight:bold;padding:16px 26px;border-radius:12px}
+.price{margin:8px 0 14px;color:#ff0077;font-size:30px;font-weight:bold;text-align:center}
+.buy-btn{display:block;width:320px;max-width:100%;margin:30px auto 10px;text-align:center;background:linear-gradient(135deg,#e8dbce 0%,#f7f1e9 50%,#dfcdbc 100%);color:#211a16;text-decoration:none;padding:18px 32px;border:1px solid rgba(255,250,243,.85);text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 5px 14px rgba(120,91,68,.14),inset 0 1px 0 rgba(255,255,255,.8);border-radius:14px;font-weight:bold;transition:.3s;font-size:18px;letter-spacing:.5px;cursor:pointer}
+.buy-btn:hover{background:linear-gradient(135deg,#efe4d9 0%,#fbf7f1 50%,#e8d8c9 100%);color:#17110e;transform:translateY(-2px);box-shadow:0 7px 17px rgba(120,91,68,.18),inset 0 1px 0 rgba(255,255,255,.95)}
+.buy-btn-top{margin:0 auto 30px}
 .description{line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
+.description a,.description a:link,.description a:visited{color:#d8b991;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
+.description a:hover,.description a:focus-visible,.description a:active{color:#f0d9b5}
 footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #252525}
 @media(max-width:900px){.gallery{height:450px}}
 @media(max-width:760px){.product{margin:20px auto;padding:14px}.content{padding:18px}.gallery{height:450px}}
 </style>
 </head>
 <body>
-<nav><a href="/">Home</a><a href="/products.html">Products</a><a href="/contact.html">Contact</a><a href="/faq.html">FAQ</a><a href="/policy.html">Policy</a><a href="/license.html">License</a></nav>
+<nav class="main-menu"><a href="/index.html">Home</a><a href="/products.html">Products</a><a href="/contact.html">Contact</a><a href="/faq.html">FAQ</a><a href="/policy.html">Policy</a><a href="/license.html">License</a></nav>
 <main class="product"><article class="card">
 ${gallery}
 <div class="content">
 <h1>${escapeHtml(productHeading(product.name))}</h1>
 <p class="price">$${escapeHtml(product.amount)} ${escapeHtml(product.currency || CURRENCY)}</p>
-<p><a class="buy" href="${escapeHtml(checkoutUrl)}">BUY NOW</a></p>
+<a class="buy-btn buy-btn-top" href="${escapeHtml(checkoutUrl)}">BUY NOW</a>
 <div class="description">${details}</div>
 </div>
 </article></main>
