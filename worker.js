@@ -350,7 +350,7 @@ function htmlDescription(value) {
 function renderProductHtml(product) {
   const canonical = productPageUrl(product);
   const title = String(product.seoTitle || (product.name + " | ShopLiannaX")).trim();
-  const description = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\s+/g, " ").trim().slice(0, 300);
+  const description = String(product.seoDescription || product.shortDescription || product.description || product.longDescription || ("Discover " + product.name + " at ShopLiannaX.")).replace(/\s+/g, " ").trim().slice(0, 160);
   const images = (product.images || []).filter(Boolean).slice(0, 12);
   const imageUrls = images.map(productImageUrl);
   const gallery = imageUrls.length ? imageUrls.map((src, i) =>
@@ -359,7 +359,7 @@ function renderProductHtml(product) {
   const longText = product.longDescription || product.description || product.shortDescription || "";
   const schema = {
     "@context": "https://schema.org", "@type": "Product", name: product.name,
-    description: description, sku: product.id, image: imageUrls,
+    description: String(longText || description).replace(/\\s+/g, " ").trim().slice(0, 5000), sku: product.id, image: imageUrls,
     brand: { "@type": "Brand", name: "ShopLiannaX" },
     offers: { "@type": "Offer", url: canonical, priceCurrency: product.currency || "USD",
       price: String(product.amount), availability: "https://schema.org/InStock",
