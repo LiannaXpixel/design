@@ -908,7 +908,10 @@ ShopLiannaX sells digital downloads rather than physical goods. Check the Licens
     const more = document.createElement("a");
     more.className = "buy-btn";
     more.textContent = "More Info";
-    more.href = "product.html?id=" + encodeURIComponent(product.id);
+    const keepStaticDetailPage = Boolean(product.detailUrl) && !["evoxlelutka", "llevox"].includes(product.id);
+    more.href = keepStaticDetailPage
+      ? product.detailUrl
+      : "https://catalog.shopliannax.com/product.html?id=" + encodeURIComponent(product.id);
     content.append(title, description, price, more);
     card.appendChild(content);
 
