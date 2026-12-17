@@ -242,9 +242,6 @@ function renderProductPage(product) {
     .map(productImageUrl)
     .filter(Boolean);
   const longDescription = product.longDescription || product.description || product.shortDescription || "";
-  const shortDescription = String(product.shortDescription || "").trim();
-  const showSummary = shortDescription &&
-    cleanProductText(shortDescription) !== cleanProductText(longDescription);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -267,12 +264,9 @@ function renderProductPage(product) {
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
   const gallery = images.length
-    ? `<div class="gallery">${images.map((image, index) =>
-      `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)} preview ${index + 1}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>`
-    ).join("")}</div>`
-    : "";
-  const summary = showSummary
-    ? `<div class="summary">${renderProductDescription(shortDescription)}</div>`
+    ? `<div class="gallery" aria-label="Product images"><div class="gallery-images">${images.map((image, index) =>
+      `<div class="gallery-image${index === 0 ? " active" : ""}"${index ? ' style="display:none"' : ""}><img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)} preview ${index + 1}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`
+    ).join("")}</div>${images.length > 1 ? '<div class="gallery-nav"><button type="button" class="gallery-prev" aria-label="Previous image">‹</button><button type="button" class="gallery-next" aria-label="Next image">›</button></div>' : ""}</div>`
     : "";
   const details = renderProductDescription(longDescription);
   const checkoutUrl = `${WORKER_URL}/?product=${encodeURIComponent(product.id)}`;
@@ -301,14 +295,22 @@ ${images[0] ? `<meta name="twitter:image" content="${escapeHtml(images[0])}">` :
 *{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#e5e5e5;font:16px Arial,sans-serif}
 nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:20px;background:#111}
 nav a{color:#d6b8a6;text-decoration:none}.product{max-width:1100px;margin:48px auto;padding:24px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;background:#151515;border:1px solid #252525;border-radius:20px;padding:28px}
-.gallery{display:grid;gap:12px;align-content:start}.gallery img{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px}
-h1{color:#d6b8a6;font-size:clamp(28px,4vw,42px);line-height:1.2}.price{font-size:26px;margin:20px 0;color:#ff8bc4;font-weight:bold}
-.buy{display:inline-block;background:#ff0077;color:white;text-decoration:none;font-weight:bold;padding:16px 26px;border-radius:12px}
+.card{display:flex;flex-direction:column;background:#151515;border:1px solid #252525;border-radius:20px;overflow:hidden}
+.gallery{position:relative;width:100%;height:700px;overflow:hidden;background:#151515}
+.gallery-images,.gallery-image{position:absolute;inset:0;width:100%;height:100%}
+.gallery-image{display:none;align-items:center;justify-content:center}
+.gallery-image.active{display:flex}
+.gallery img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.gallery-nav{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.gallery-nav button{width:42px;height:42px;margin:0 16px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:28px;cursor:pointer;pointer-events:auto}
+.content{padding:24px}
+h1{margin:0 0 12px;color:#d6b8a6;font-size:clamp(28px,4vw,42px);line-height:1.2;text-align:center}
+.price{font-size:26px;margin:8px 0 14px;color:#ff8bc4;font-weight:bold;text-align:center}
+.buy{display:block;width:320px;max-width:100%;margin:0 auto 30px;background:#ff0077;color:white;text-align:center;text-decoration:none;font-weight:bold;padding:16px 26px;border-radius:12px}
 .description{line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
-.summary{line-height:1.8;color:#d4c6bc}.summary p{margin:0 0 12px}
 footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #252525}
-@media(max-width:760px){.product{margin:20px auto;padding:14px}.card{grid-template-columns:1fr;padding:18px;gap:18px}}
+@media(max-width:900px){.gallery{height:450px}}
+@media(max-width:760px){.product{margin:20px auto;padding:14px}.content{padding:18px}.gallery{height:450px}}
 </style>
 </head>
 <body>
@@ -319,11 +321,23 @@ ${gallery}
 <h1>${escapeHtml(productHeading(product.name))}</h1>
 <p class="price">$${escapeHtml(product.amount)} ${escapeHtml(product.currency || CURRENCY)}</p>
 <p><a class="buy" href="${escapeHtml(checkoutUrl)}">BUY NOW</a></p>
-${summary}
 <div class="description">${details}</div>
 </div>
 </article></main>
 <footer>© 2026 ShopLiannaX - All Rights Reserved</footer>
+${images.length > 1 ? `<script>
+const productImages = Array.from(document.querySelectorAll(".gallery-image"));
+let currentProductImage = 0;
+function showProductImage(index) {
+  productImages[currentProductImage].classList.remove("active");
+  productImages[currentProductImage].style.display = "none";
+  currentProductImage = (index + productImages.length) % productImages.length;
+  productImages[currentProductImage].style.display = "flex";
+  productImages[currentProductImage].classList.add("active");
+}
+document.querySelector(".gallery-prev").addEventListener("click", () => showProductImage(currentProductImage - 1));
+document.querySelector(".gallery-next").addEventListener("click", () => showProductImage(currentProductImage + 1));
+</script>` : ""}
 </body>
 </html>`;
 }
