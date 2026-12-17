@@ -937,7 +937,7 @@
   }
 
   function updateProductSeo(product) {
-    const canonical = new URL("/product.html", "https://shopliannax.com");
+    const canonical = new URL("/product.html", "https://catalog.shopliannax.com");
     canonical.searchParams.set("id", product.id);
     const canonicalUrl = canonical.href;
     const seoTitle = makeSeoTitle(product.name);
@@ -1001,6 +1001,14 @@
 
   async function loadProductDetail() {
     const root = document.getElementById("dynamicProductDetail");
+    const requestedId = new URLSearchParams(location.search).get("id");
+    // Keep dynamic product URLs on the server-rendered catalog host.
+    if (requestedId && location.hostname === "shopliannax.com") {
+      const destination = new URL("https://catalog.shopliannax.com/product.html");
+      destination.searchParams.set("id", requestedId);
+      location.replace(destination.href);
+      return;
+    }
     // The Worker already rendered the complete product HTML on the server.
     // Do not fetch the catalog again or replace that SEO-ready markup.
     if (root && root.querySelector('[data-server-rendered="true"]')) return;
