@@ -85,33 +85,11 @@
 
   </url>
 
-  <!-- Dynamic products loaded from the Admin Panel catalog -->
-  <url>
-    <loc>https://shopliannax.com/product.html?id=aveline</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/product.html?id=tuto</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- EvoX product pages with dedicated HTML URLs -->
-  <url>
-    <loc>https://shopliannax.com/Lelutka-Evox-Skin-Templates-5-Tones.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shopliannax.com/Solene-Lelutka-EvoX-Body-Skin-Templates.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
+  <!-- Dynamic product detail pages are served server-side by the catalog Worker. -->
+  <url><loc>https://catalog.shopliannax.com/product.html?id=aveline</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://catalog.shopliannax.com/product.html?id=tuto</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://catalog.shopliannax.com/product.html?id=evoxlelutka</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://catalog.shopliannax.com/product.html?id=llevox</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 
   <!-- Contact -->
   <url>
