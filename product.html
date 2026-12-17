@@ -1000,8 +1000,11 @@
   }
 
   async function loadProductDetail() {
-    const id = new URLSearchParams(location.search).get("id");
     const root = document.getElementById("dynamicProductDetail");
+    // The Worker already rendered the complete product HTML on the server.
+    // Do not fetch the catalog again or replace that SEO-ready markup.
+    if (root && root.querySelector('[data-server-rendered="true"]')) return;
+    const id = new URLSearchParams(location.search).get("id");
     if (!id) {
       setMetaTag("name", "robots", "noindex,follow");
       root.textContent = "Product not found.";
