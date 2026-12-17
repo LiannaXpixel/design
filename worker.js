@@ -411,6 +411,18 @@ async function renderProductPage(request, env, url) {
   const product = getProduct(catalog, id);
   if (!product) return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
 
+  // Redirect legacy query-string URLs to the product's permanent static URL.
+  // This prevents duplicate indexable versions of the same product.
+  const detail = typeof product.detailUrl === "string" ? product.detailUrl.trim() : "";
+  const safeDetailPath = detail && !detail.includes("..") && !detail.includes("?")
+    && !detail.includes("#") && !/^https?:\/\//i.test(detail)
+    && /^[a-zA-Z0-9._/-]+\.html$/.test(detail)
+    ? (detail.startsWith("/") ? detail : "/" + detail)
+    : "";
+  if (safeDetailPath) {
+    return Response.redirect(new URL(safeDetailPath, "https://shopliannax.com").toString(), 301);
+  }
+
   // Fetch the static product-page layout directly from the repository.
   // This avoids requesting /product.html on the shop domain, which could re-enter this Worker route.
   const shellUrl = "https://raw.githubusercontent.com/LiannaXpixel/design/main/product.html";
