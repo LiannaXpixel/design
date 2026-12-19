@@ -125,7 +125,7 @@ function productImageUrl(value) {
   const image = String(value || "").trim();
   if (!image) return "";
   if (image.startsWith("product-images/")) {
-    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+    return SITE_URL + "/asset?key=" + encodeURIComponent(image);
   }
   try {
     const url = /^https?:\/\//i.test(image)
@@ -474,9 +474,19 @@ function sitemapImageUrl(value) {
   if (!image) return "";
   if (/^https?:\/\//i.test(image)) return image;
   if (image.startsWith("product-images/")) {
-    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+    return SITE_URL + "/asset?key=" + encodeURIComponent(image);
   }
   return "";
+}
+
+function encodeBase64Utf8(value) {
+  const bytes = encoder.encode(value);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
 }
 
 function createSitemap(catalog) {
@@ -579,7 +589,7 @@ async function updateGitHubSitemap(env, catalog) {
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({
       message: "Update sitemap from product catalog",
-      content: btoa(sitemap),
+      content: encodeBase64Utf8(sitemap),
       sha: currentFile.sha,
       branch
     })
