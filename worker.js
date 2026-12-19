@@ -862,7 +862,8 @@ async function publicAsset(request, env) {
   if (!key.startsWith("product-images/") || key.includes("..")) return new Response("Not found.", { status: 404 });
   const object = await env.produse.get(key);
   if (!object) return new Response("Not found.", { status: 404 });
-  const headers = new Headers(object.httpMetadata);
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
   headers.set("Cache-Control", "public, max-age=3600");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(object.body, { headers });
