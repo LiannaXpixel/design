@@ -125,7 +125,7 @@ function productImageUrl(value) {
   const image = String(value || "").trim();
   if (!image) return "";
   if (image.startsWith("product-images/")) {
-    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+    return SITE_URL + "/asset?key=" + encodeURIComponent(image);
   }
   try {
     const url = /^https?:\/\//i.test(image)
@@ -314,9 +314,19 @@ ${images[0] ? `<meta name="twitter:image" content="${escapeHtml(images[0])}">` :
 .description{font-size:19px;line-height:1.8;color:#d4c6bc}.description p{margin:0 0 16px}.description h2,.description h3{color:#ead7b7;margin:24px 0 12px}.description ul{padding-left:24px}
 .description a,.description a:link,.description a:visited{color:#d8b991;text-decoration:underline;text-underline-offset:3px;transition:color .2s ease}
 .description a:hover,.description a:focus-visible,.description a:active{color:#f0d9b5}
+.checkout-overlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
+.checkout-popup{position:relative;width:92%;max-width:1000px;height:92vh;background:#111;border:1px solid #ff0077;border-radius:22px;overflow:hidden;box-shadow:0 0 45px rgba(255,0,119,.35)}
+.checkout-popup iframe{width:100%;height:100%;border:0;background:white}
+.checkout-close{position:absolute;top:14px;right:14px;z-index:10;width:44px;height:44px;border:0;border-radius:50%;background:#ff0077;color:white;font-size:24px;cursor:pointer}
+.checkout-close:hover{background:#ff3399}
+.checkout-branding{position:absolute;right:0;bottom:0;left:0;z-index:5;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 56px 24px;text-align:center;color:#fff;background:linear-gradient(135deg,#080808 0%,#1a1015 52%,#080808 100%);border-top:1px solid rgba(255,0,119,.9);box-shadow:0 -8px 24px rgba(0,0,0,.42),0 -1px 18px rgba(255,0,119,.22);pointer-events:none}
+.checkout-branding-secure{color:#d8d8d8;font-size:13px;font-weight:500;letter-spacing:.02em}
+.checkout-branding-name{color:#fff;font-size:14px;font-weight:700;letter-spacing:.08em}
+.checkout-branding-tagline{color:#ff8bc4;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #252525}
 @media(max-width:900px){.gallery{height:450px}.description{font-size:18px}}
 @media(max-width:760px){.product{margin:20px auto;padding:14px}.content{padding:18px}.gallery{height:450px}}
+@media(max-width:600px){.checkout-branding{min-height:68px;padding:10px 52px}.checkout-popup{width:96%;height:94vh}}
 </style>
 </head>
 <body>
@@ -326,11 +336,47 @@ ${gallery}
 <div class="content">
 <h1>${escapeHtml(productHeading(product.name))}</h1>
 <p class="price">$${escapeHtml(product.amount)} ${escapeHtml(product.currency || CURRENCY)}</p>
-<a class="buy-btn buy-btn-top" href="${escapeHtml(checkoutUrl)}">BUY NOW</a>
+<a class="buy-btn buy-btn-top" id="buyNow" href="${escapeHtml(checkoutUrl)}">BUY NOW</a>
 <div class="description">${details}</div>
 </div>
 </article></main>
+<div class="checkout-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-label="Secure checkout">
+<div class="checkout-popup">
+<button class="checkout-close" id="closeCheckout" type="button" aria-label="Close checkout">×</button>
+<iframe id="checkoutFrame" src="about:blank" title="Secure PayPal checkout"></iframe>
+<div class="checkout-branding" aria-hidden="true">
+<span class="checkout-branding-secure">🔒 All transactions are secure and encrypted</span>
+<span class="checkout-branding-name">ShopLiannaX</span>
+<span class="checkout-branding-tagline">Premium Digital Assets</span>
+</div>
+</div>
+</div>
 <footer>© 2026 ShopLiannaX - All Rights Reserved</footer>
+<script>
+const checkoutOverlay = document.getElementById("checkoutOverlay");
+const checkoutFrame = document.getElementById("checkoutFrame");
+const buyNow = document.getElementById("buyNow");
+function closeCheckout() {
+  checkoutOverlay.style.display = "none";
+  checkoutFrame.src = "about:blank";
+  document.body.style.overflow = "";
+  buyNow.focus();
+}
+buyNow.addEventListener("click", event => {
+  event.preventDefault();
+  checkoutFrame.src = buyNow.href;
+  checkoutOverlay.style.display = "flex";
+  document.body.style.overflow = "hidden";
+  document.getElementById("closeCheckout").focus();
+});
+document.getElementById("closeCheckout").addEventListener("click", closeCheckout);
+checkoutOverlay.addEventListener("click", event => {
+  if (event.target === checkoutOverlay) closeCheckout();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && checkoutOverlay.style.display === "flex") closeCheckout();
+});
+</script>
 ${images.length > 1 ? `<script>
 const productImages = Array.from(document.querySelectorAll(".gallery-image"));
 let currentProductImage = 0;
@@ -428,9 +474,19 @@ function sitemapImageUrl(value) {
   if (!image) return "";
   if (/^https?:\/\//i.test(image)) return image;
   if (image.startsWith("product-images/")) {
-    return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+    return SITE_URL + "/asset?key=" + encodeURIComponent(image);
   }
   return "";
+}
+
+function encodeBase64Utf8(value) {
+  const bytes = encoder.encode(value);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
 }
 
 function createSitemap(catalog) {
@@ -533,7 +589,7 @@ async function updateGitHubSitemap(env, catalog) {
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({
       message: "Update sitemap from product catalog",
-      content: btoa(sitemap),
+      content: encodeBase64Utf8(sitemap),
       sha: currentFile.sha,
       branch
     })
