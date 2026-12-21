@@ -236,7 +236,7 @@ footer{
 
             <textarea name="message" placeholder="Write your message here..." required></textarea>
 
-            <div class="captcha-wrapper">
+            <div class="captcha-wrapper" id="captchaBox">
                 <div class="g-recaptcha" data-sitekey="6LdwXE0uAAAAAAkeoa4a2xWNceoi2jRHrSF8sgcR" data-theme="dark"></div>
             </div>
 
@@ -261,7 +261,7 @@ footer{
     var form = document.getElementById('contactForm');
     var redirectField = document.getElementById('redirectField');
 
-    form.action = 'https://api.staticforms' + '.dev/submit';
+    form.action = 'https://api.staticforms' + '.xyz/submit';
     redirectField.value = 'https://shopliannax' + '.com/success.html';
 
     form.addEventListener('submit', function(e) {
@@ -270,9 +270,9 @@ footer{
             alert('Please check the "I\'m not a robot" box before sending your message.');
             return;
         }
-        var recaptchaResponse = form.querySelector('[name="g-recaptcha-response"]');
-        if (recaptchaResponse) {
-            recaptchaResponse.removeAttribute('name');
+        var captchaBox = document.getElementById('captchaBox');
+        if (captchaBox) {
+            captchaBox.remove();
         }
     });
 })();
