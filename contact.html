@@ -261,13 +261,18 @@ footer{
     var form = document.getElementById('contactForm');
     var redirectField = document.getElementById('redirectField');
 
-    form.action = 'https://api.staticforms' + '.xyz/submit';
+    form.action = 'https://api.staticforms' + '.dev/submit';
     redirectField.value = 'https://shopliannax' + '.com/success.html';
 
     form.addEventListener('submit', function(e) {
         if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length === 0) {
             e.preventDefault();
             alert('Please check the "I\'m not a robot" box before sending your message.');
+            return;
+        }
+        var recaptchaResponse = form.querySelector('[name="g-recaptcha-response"]');
+        if (recaptchaResponse) {
+            recaptchaResponse.removeAttribute('name');
         }
     });
 })();
