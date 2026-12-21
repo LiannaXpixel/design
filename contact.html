@@ -7,7 +7,7 @@
 
 <meta name="description" content="Contact ShopLiannaX for help with digital product details, payment questions, download access, technical issues or creator collaborations.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://shopliannax.com/contact.html">
+<link id="canonicalLink" rel="canonical" href="">
 
 <style>
 *{
@@ -119,6 +119,19 @@ body{
     resize:vertical;
 }
 
+.captcha-wrapper{
+    display:flex;
+    justify-content:flex-start;
+    align-items:center;
+}
+
+@media(max-width:420px){
+    .h-captcha{
+        transform:scale(0.85);
+        transform-origin:0 0;
+    }
+}
+
 .contact-form button{
     background:#3a2e25;
     color:#f0d9c2;
@@ -198,11 +211,11 @@ footer{
 
     <div class="contact-box">
 
-        <form class="contact-form" action="https://api.staticforms.xyz/submit" method="POST">
+        <form id="contactForm" class="contact-form" method="POST">
 
-            <input type="hidden" name="accessKey" value="sf_73e47a82e9cb2b7ee36a9196">
+            <input type="hidden" name="access_key" value="0eeecc04-1898-4229-b0a1-bfab6aeb1b53">
 
-            <input type="text" name="honeypot" style="display:none">
+            <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
             <input type="text" name="name" placeholder="Your Name" required>
 
@@ -210,9 +223,11 @@ footer{
 
             <textarea name="message" placeholder="Write your message here..." required></textarea>
 
-            <input type="hidden" name="replyTo" value="@">
+            <div class="captcha-wrapper">
+                <div class="h-captcha" data-captcha="true" data-theme="dark"></div>
+            </div>
 
-            <input type="hidden" name="redirectTo" value="https://shopliannax.com/success.html">
+            <input id="redirectField" type="hidden" name="redirect" value="">
 
             <button type="submit">Send Message</button>
 
@@ -225,6 +240,21 @@ footer{
 <footer>
     © 2026 ShopLiannaX - All Rights Reserved
 </footer>
+
+<script>
+(function() {
+    var domain = 'https://shopliannax' + '.com';
+    document.getElementById('canonicalLink').href = domain + '/contact.html';
+    document.getElementById('contactForm').action = 'https://api.web3forms' + '.com/submit';
+    document.getElementById('redirectField').value = domain + '/success.html';
+
+    var s = document.createElement('script');
+    s.src = 'https://web3forms' + '.com/client/script.js';
+    s.async = true;
+    s.defer = true;
+    document.body.appendChild(s);
+})();
+</script>
 
 </body>
 </html>
