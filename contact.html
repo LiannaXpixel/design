@@ -135,7 +135,14 @@ body{
 .captcha-wrapper{
     display:flex;
     justify-content:flex-start;
-    overflow-x:auto;
+    align-items:center;
+}
+
+@media(max-width:420px){
+    .g-recaptcha{
+        transform:scale(0.85);
+        transform-origin:0 0;
+    }
 }
 
 .contact-form button{
