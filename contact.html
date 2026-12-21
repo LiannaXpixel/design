@@ -7,20 +7,7 @@
 
 <meta name="description" content="Contact ShopLiannaX for help with digital product details, payment questions, download access, technical issues or creator collaborations.">
 <meta name="robots" content="index,follow">
-<link id="canonicalLink" rel="canonical" href="">
-
-<script>
-(function() {
-    var domain = 'https://shopliannax' + '.com';
-    document.getElementById('canonicalLink').href = domain + '/contact.html';
-
-    var s = document.createElement('script');
-    s.src = 'https://www.google' + '.com/recaptcha/api.js';
-    s.async = true;
-    s.defer = true;
-    document.head.appendChild(s);
-})();
-</script>
+<link rel="canonical" href="https://shopliannax.com/contact.html">
 
 <style>
 *{
@@ -132,19 +119,6 @@ body{
     resize:vertical;
 }
 
-.captcha-wrapper{
-    display:flex;
-    justify-content:flex-start;
-    align-items:center;
-}
-
-@media(max-width:420px){
-    .g-recaptcha{
-        transform:scale(0.85);
-        transform-origin:0 0;
-    }
-}
-
 .contact-form button{
     background:#3a2e25;
     color:#f0d9c2;
@@ -224,11 +198,11 @@ footer{
 
     <div class="contact-box">
 
-        <form id="contactForm" class="contact-form" method="POST">
+        <form class="contact-form" action="https://api.staticforms.xyz/submit" method="POST">
 
             <input type="hidden" name="accessKey" value="sf_73e47a82e9cb2b7ee36a9196">
 
-            <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
+            <input type="text" name="honeypot" style="display:none">
 
             <input type="text" name="name" placeholder="Your Name" required>
 
@@ -236,13 +210,9 @@ footer{
 
             <textarea name="message" placeholder="Write your message here..." required></textarea>
 
-            <div class="captcha-wrapper" id="captchaBox">
-                <div class="g-recaptcha" data-sitekey="6LdwXE0uAAAAAAkeoa4a2xWNceoi2jRHrSF8sgcR" data-theme="dark"></div>
-            </div>
-
             <input type="hidden" name="replyTo" value="@">
 
-            <input id="redirectField" type="hidden" name="redirectTo" value="">
+            <input type="hidden" name="redirectTo" value="https://shopliannax.com/success.html">
 
             <button type="submit">Send Message</button>
 
@@ -255,28 +225,6 @@ footer{
 <footer>
     © 2026 ShopLiannaX - All Rights Reserved
 </footer>
-
-<script>
-(function() {
-    var form = document.getElementById('contactForm');
-    var redirectField = document.getElementById('redirectField');
-
-    form.action = 'https://api.staticforms' + '.xyz/submit';
-    redirectField.value = 'https://shopliannax' + '.com/success.html';
-
-    form.addEventListener('submit', function(e) {
-        if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length === 0) {
-            e.preventDefault();
-            alert('Please check the "I\'m not a robot" box before sending your message.');
-            return;
-        }
-        var captchaBox = document.getElementById('captchaBox');
-        if (captchaBox) {
-            captchaBox.remove();
-        }
-    });
-})();
-</script>
 
 </body>
 </html>
