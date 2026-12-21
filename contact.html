@@ -7,9 +7,20 @@
 
 <meta name="description" content="Contact ShopLiannaX for help with digital product details, payment questions, download access, technical issues or creator collaborations.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://shopliannax.com">
+<link id="canonicalLink" rel="canonical" href="">
 
-<script src="https://google.com" async defer></script>
+<script>
+(function() {
+    var domain = 'https://shopliannax' + '.com';
+    document.getElementById('canonicalLink').href = domain + '/contact.html';
+
+    var s = document.createElement('script');
+    s.src = 'https://www.google' + '.com/recaptcha/api.js';
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+})();
+</script>
 
 <style>
 *{
@@ -206,7 +217,7 @@ footer{
 
     <div class="contact-box">
 
-        <form id="contactForm" class="contact-form" action="https://staticforms.xyz" method="POST">
+        <form id="contactForm" class="contact-form" method="POST">
 
             <input type="hidden" name="accessKey" value="sf_73e47a82e9cb2b7ee36a9196">
 
@@ -224,7 +235,7 @@ footer{
 
             <input type="hidden" name="replyTo" value="@">
 
-            <input type="hidden" name="redirectTo" value="https://shopliannax.com">
+            <input id="redirectField" type="hidden" name="redirectTo" value="">
 
             <button type="submit">Send Message</button>
 
@@ -239,12 +250,20 @@ footer{
 </footer>
 
 <script>
-document.getElementById('contactForm').addEventListener('submit', function(e) {
-    if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length === 0) {
-        e.preventDefault();
-        alert('Please check the "I\'m not a robot" box before sending your message.');
-    }
-});
+(function() {
+    var form = document.getElementById('contactForm');
+    var redirectField = document.getElementById('redirectField');
+
+    form.action = 'https://api.staticforms' + '.xyz/submit';
+    redirectField.value = 'https://shopliannax' + '.com/success.html';
+
+    form.addEventListener('submit', function(e) {
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length === 0) {
+            e.preventDefault();
+            alert('Please check the "I\'m not a robot" box before sending your message.');
+        }
+    });
+})();
 </script>
 
 </body>
