@@ -939,7 +939,7 @@ ShopLiannaX sells digital downloads rather than physical goods. Check the Licens
       if (!response.ok) throw new Error("Catalog request failed (" + response.status + ").");
       const data = await response.json();
       const allProducts = Array.isArray(data.products)
-        ? data.products.filter(product => product.category === "Second Life Resources")
+        ? data.products.filter(product => String(product.category ?? "").trim() === "Second Life Resources")
         : [];
       const totalPages = Math.max(1, Math.ceil(allProducts.length / PAGE_SIZE));
       const requestedPage = Math.max(1, parseInt(new URLSearchParams(location.search).get("page") || "1", 10) || 1);

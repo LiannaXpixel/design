@@ -330,7 +330,7 @@ footer{text-align:center;padding:40px 20px;color:#888;border-top:1px solid #2525
 </style>
 </head>
 <body>
-<nav class="main-menu"><a href="/index.html">Home</a><a href="/products.html">Products</a><a href="/contact.html">Contact</a><a href="/faq.html">FAQ</a><a href="/policy.html">Policy</a><a href="/license.html">License</a></nav>
+<nav class="main-menu"><a href="/index.html">Home</a><a href="/products.html">Products</a><a href="/secondlife-resources.html">Second Life Resources</a><a href="/contact.html">Contact</a><a href="/faq.html">FAQ</a><a href="/policy.html">Policy</a><a href="/license.html">License</a></nav>
 <main class="product"><article class="card">
 ${gallery}
 <div class="content">
@@ -431,6 +431,12 @@ function validProduct(p) {
     && p.images.every(x => typeof x === "string" && x.length <= 500)
     && (p.category === undefined || p.category === "Products" || p.category === "Second Life Resources")
     && typeof p.active === "boolean";
+}
+
+function productCategory(value) {
+  return String(value ?? "").trim() === "Second Life Resources"
+    ? "Second Life Resources"
+    : "Products";
 }
 
 async function readCatalog(env) {
@@ -894,7 +900,7 @@ export default {
         const products = catalog.products
           .filter(p => p && p.active)
           .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl, category }) => ({
-            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || "", category: category || "Products"
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || "", category: productCategory(category)
           }));
         return withCors(json({ products }), request, env);
       }
