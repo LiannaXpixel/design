@@ -4,11 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LiannaX EvoX Makeup Studio — Lelutka EvoX BOM</title>
-<meta name="description" content="Paint Lelutka EvoX BOM eyeshadow, liner, lipstick and gloss, then export 1024 or 2048 True Alpha PNGs.">
+<meta name="description" content="Offline-ready procedural Lelutka EvoX BOM makeup studio with independent eye and lip fitting and transparent PNG exports.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23100E15'/%3E%3Cpath d='M32 12c6 6 9 12 9 18a9 9 0 0 1-18 0c0-6 3-12 9-18z' fill='%23DDB47E'/%3E%3Cpath d='M22 46h20' stroke='%23DDB47E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -89,6 +86,8 @@ a{color:inherit}
 .vars-label{margin:0 0 6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 
 .fit{display:flex;flex-direction:column;gap:12px}
+#fitCard details{border-top:1px solid var(--line);padding-top:10px}
+#fitCard summary{color:#E8E1D8;font-size:12px;cursor:pointer;margin-bottom:12px}
 .fit-row{display:flex;flex-direction:column;gap:5px}
 .fit-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .fit-top span:first-child{font-size:12.5px;color:#E8E1D8}
@@ -140,631 +139,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
   .toolbar{padding:8px 20px}
 }
 </style>
-<script>if (window.self !== window.top) window.parent.postMessage({ type: 'SANDBOX_DOCUMENT_START' }, '*');</script><script>
-        (function() {
-            if (window.self === window.top) return;
-            var original = console.error;
-            console.error = function(format, error, where) {
-                if (error && typeof where === 'string' && where.indexOf('The above error occurred in') === 0) {
-                    window.parent.postMessage({ type: 'app_caught_error', error: { title: String(error), stack: error.stack || null } }, '*');
-                }
-                return original.apply(this, arguments);
-            };
-        })();
-        </script><script>
-    (function() {
-        var buffer = window.__base44_preview_native_failures;
-        if (!buffer || buffer.version !== 1 || !Array.isArray(buffer.entries)) {
-            buffer = { version: 1, entries: [], listenersInstalled: false };
-            window.__base44_preview_native_failures = buffer;
-        }
-        if (buffer.listenersInstalled) return;
-        function value(object, key) {
-            return object && typeof object[key] === 'string' ? object[key] : '';
-        }
-        function append(message) {
-            if (!message) return;
-            var normalizedMessage = String(message).slice(0, 5000);
-            for (var index = buffer.entries.length - 1; index >= 0; index--) {
-                var existing = buffer.entries[index];
-                if (existing && existing.level === 'error' && existing.message === normalizedMessage) {
-                    buffer.entries.splice(index, 1);
-                }
-            }
-            buffer.entries.push({
-                level: 'error',
-                message: normalizedMessage,
-                timestamp: Date.now()
-            });
-            if (buffer.entries.length > 100) {
-                buffer.entries.splice(0, buffer.entries.length - 100);
-            }
-        }
-        buffer.append = append;
-        function handleError(event) {
-            var target = event && event.target;
-            var tagName = value(target, 'tagName').toLowerCase() || 'window';
-            var isModule = tagName === 'script' && value(target, 'type').toLowerCase() === 'module';
-            var resourceType = isModule ? 'module' : tagName;
-            var url = value(target, 'src') || value(target, 'href') || value(event, 'filename');
-            var detail = value(event, 'message') || value(event && event.error, 'message');
-            var prefix = tagName === 'window' ? 'Native browser error' : 'Failed to load ' + resourceType;
-            append(prefix + (url ? ' ' + url : '') + (detail ? ': ' + detail : ''));
-        }
-        function rejectionReason(reason) {
-            if (typeof reason === 'string') return reason;
-            var message = value(reason, 'message');
-            if (message) return message;
-            try { return JSON.stringify(reason) || String(reason); }
-            catch (e) { return String(reason); }
-        }
-        function handleRejection(event) {
-            append('Unhandled promise rejection: ' + rejectionReason(event && event.reason));
-        }
-        function handleCspViolation(event) {
-            var blockedUri = value(event, 'blockedURI') || 'resource';
-            var directive = value(event, 'violatedDirective');
-            append('Content Security Policy blocked ' + blockedUri + (directive ? ' (' + directive + ')' : ''));
-        }
-        function overlayText(root, selector) {
-            var element = root && root.querySelector(selector);
-            return value(element, 'textContent').trim();
-        }
-        function captureViteOverlay(overlay) {
-            var root = overlay && overlay.shadowRoot;
-            var message = overlayText(root, '.message-body');
-            if (!message) return;
-            var plugin = overlayText(root, '.plugin');
-            var details = ['Vite build error: ' + (plugin ? plugin + ' ' : '') + message];
-            var file = overlayText(root, '.file');
-            var frame = overlayText(root, '.frame');
-            var stack = overlayText(root, '.stack');
-            if (file) details.push('File: ' + file);
-            if (frame) details.push(frame);
-            if (stack) details.push(stack);
-            append(details.join(String.fromCharCode(10)));
-        }
-        function captureViteOverlays(node) {
-            if (!node || node.nodeType !== 1) return;
-            if (node.matches && node.matches('vite-error-overlay')) captureViteOverlay(node);
-            if (!node.querySelectorAll) return;
-            var overlays = node.querySelectorAll('vite-error-overlay');
-            for (var index = 0; index < overlays.length; index++) captureViteOverlay(overlays[index]);
-        }
-        window.addEventListener('error', handleError, true);
-        window.addEventListener('unhandledrejection', handleRejection);
-        window.addEventListener('securitypolicyviolation', handleCspViolation);
-        if (typeof MutationObserver !== 'undefined' && document.documentElement) {
-            captureViteOverlays(document.documentElement);
-            new MutationObserver(function(records) {
-                for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
-                    var nodes = records[recordIndex].addedNodes;
-                    for (var nodeIndex = 0; nodeIndex < nodes.length; nodeIndex++) {
-                        captureViteOverlays(nodes[nodeIndex]);
-                    }
-                }
-            }).observe(document.documentElement, { childList: true, subtree: true });
-        }
-        buffer.listenersInstalled = true;
-    })();
-    </script><script data-preview-data-env-pin="true">
-    (function() {
-        var KEY = 'base44_data_env';
-        var APP_API_PATH = "/api/apps/6b36cac757fcf72ff03237d7/";
-        var STORAGE_KEY = KEY + ':' + APP_API_PATH;
-        var API_ORIGINS = ["https://app.base44.com", "https://base44.app"].map(function(u) { return new URL(u).origin; });
-        var REQUEST_INIT_KEYS = [
-            'method', 'headers', 'credentials', 'mode', 'cache', 'redirect',
-            'referrer', 'referrerPolicy', 'integrity', 'keepalive', 'signal', 'priority',
-        ];
-        var env = new URLSearchParams(window.location.search).get(KEY);
-        try {
-            if (env === 'dev' || env === 'prod') sessionStorage.setItem(STORAGE_KEY, env);
-            else env = sessionStorage.getItem(STORAGE_KEY);
-        } catch (e) {}
-        if (env !== 'dev' && env !== 'prod') return;
-        function pin(url) {
-            try {
-                var u = new URL(url, window.location.href);
-                var sameOrigin = u.origin === window.location.origin;
-                if (!sameOrigin && API_ORIGINS.indexOf(u.origin) === -1) return url;
-                // The app's own server routes and TanStack server functions build
-                // their SDK client from this request, so they need the selection too.
-                var appServerPath = sameOrigin && (
-                    u.pathname.startsWith('/api/') || u.pathname.startsWith('/_serverFn/')
-                );
-                if (!appServerPath && !u.pathname.startsWith(APP_API_PATH)) return url;
-                // Privileged function/agent routes trust this app's Preview host,
-                // not a dev parameter sent to the generic SDK API origin.
-                if (u.origin !== window.location.origin && (
-                    u.pathname.startsWith(APP_API_PATH + 'functions/') ||
-                    u.pathname.startsWith(APP_API_PATH + 'agents/')
-                )) {
-                    u = new URL(u.pathname + u.search + u.hash, window.location.origin);
-                }
-                u.searchParams.set(KEY, env);
-                return u.toString();
-            } catch (e) { return url; }
-        }
-        var origFetch = window.fetch;
-        window.fetch = function(input, init) {
-            if (typeof input === 'string' || input instanceof URL) {
-                return origFetch.call(this, pin(String(input)), init);
-            }
-            if (!input || !input.url) return origFetch.call(this, input, init);
-            var pinned = pin(input.url);
-            if (pinned === input.url) return origFetch.call(this, input, init);
-            try {
-                input = new Request(input, init);
-                if (!input.keepalive || !input.body) {
-                    return origFetch.call(this, new Request(pinned, input));
-                }
-                // RequestInit exposes an existing body as a stream, which Fetch
-                // forbids with keepalive. Buffer only that case, after init overrides.
-                var self = this;
-                return input.blob().then(function(body) {
-                    var rebuilt = { body: body };
-                    REQUEST_INIT_KEYS.forEach(function(key) {
-                        if (input[key] !== undefined) rebuilt[key] = input[key];
-                    });
-                    return origFetch.call(self, new Request(pinned, rebuilt));
-                });
-            } catch (error) { return Promise.reject(error); }
-        };
-        var origOpen = XMLHttpRequest.prototype.open;
-        XMLHttpRequest.prototype.open = function(method, url) {
-            arguments[1] = pin(String(url));
-            return origOpen.apply(this, arguments);
-        };
-        // The realtime socket picks its entity events' environment at the handshake.
-        var OrigWebSocket = window.WebSocket;
-        if (!OrigWebSocket) return;
-        var API_HOSTS = API_ORIGINS.map(function(o) { return new URL(o).host; });
-        function PinnedWebSocket(url, protocols) {
-            try {
-                var u = new URL(url, window.location.href);
-                var appHost = u.host === window.location.host || API_HOSTS.indexOf(u.host) !== -1;
-                if (appHost && u.pathname.startsWith('/ws-user-apps/')) {
-                    u.searchParams.set(KEY, env);
-                    url = u.toString();
-                }
-            } catch (e) {}
-            return new OrigWebSocket(url, protocols);
-        }
-        PinnedWebSocket.prototype = OrigWebSocket.prototype;
-        ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function(k) { PinnedWebSocket[k] = OrigWebSocket[k]; });
-        window.WebSocket = PinnedWebSocket;
-    })();
-    </script><script>
-        (function() {
-            if (window.self !== window.top) return;
-            var replaceState = history.replaceState;
-            history.replaceState = function() {
-                var before = new URL(window.location.href);
-                replaceState.apply(history, arguments);
-                var after = new URL(window.location.href);
-                if (!before.hash || after.hash || !before.searchParams.has('analytics-enable')) return;
-                before.searchParams.delete('analytics-enable');
-                // Anything else that changed is the app's own redirect, which a check must still see.
-                if (before.pathname !== after.pathname || String(before.searchParams) !== String(after.searchParams)) return;
-                replaceState.call(history, history.state, '', after.pathname + after.search + before.hash);
-            };
-        })();
-        </script><script defer data-preview-inject="true" data-parent-origins="https://app.base44.com https://superagent.base44.com" data-app-id="6b36cac757fcf72ff03237d7" data-preview-type="sandbox" data-rum-app-id="db50c921-10c3-4f12-bccb-950fa174b708" data-rum-client-token="pubfe8a4f2972b412b4556fd67e77f82cb4" data-dd-site="datadoghq.com" src="https://app.base44.com/builder-bridge.js?v=8d0560d6febfe9e8"></script><script>
-    (function() {
-        var IGNORE = { SCRIPT: 1, STYLE: 1, LINK: 1, META: 1, NOSCRIPT: 1, TEMPLATE: 1 };
-        const fire = () => window.parent.postMessage({ type: 'IFRAME_CONTENT_READY' }, '*');
-        function check() {
-            var body = document.body;
-            if (!body) return false;
-            for (var idx = 0; idx < body.children.length; idx++) {
-                if (!IGNORE[body.children[idx].tagName]) return true;
-            }
-            return false;
-        }
-        function start() {
-            if (check()) { fire(); return; }
-            var observer = new MutationObserver(function() {
-                if (check()) { fire(); observer.disconnect(); }
-            });
-            observer.observe(document.documentElement, { childList: true, subtree: true });
-        }
-        if (document.body) { start(); }
-        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        var APP_ID = "6b36cac757fcf72ff03237d7";
-        var PREVIEW_TYPE = "sandbox";
-        var on404 = false;
-        var booted = false;
-        function detect() { return !!document.querySelector('[data-source-location^="PageNotFound:"]'); }
-        function payload() { return { app_id: APP_ID, preview_type: PREVIEW_TYPE, url_path: window.location.pathname }; }
-        function tick() {
-            var now = detect();
-            if (now && !on404) {
-                on404 = true;
-                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND', payload: payload() }, '*');
-            } else if (!now && (on404 || !booted)) {
-                // On first tick of a fresh document, emit a cleared signal even when
-                // not currently on a 404 — the parent may have latched is404=true from
-                // a previous document at the same URL (e.g. after an iframe reload).
-                on404 = false;
-                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND_CLEARED', payload: payload() }, '*');
-            }
-            booted = true;
-        }
-        function start() {
-            tick();
-            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true });
-        }
-        if (document.body) { start(); }
-        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        var HEADINGS = ["Your app will appear here", "Your app starts here"];
-        var shown = false;
-        var booted = false;
-        var documentId = Math.random().toString(36).slice(2);
-        function detect() {
-            var hs = document.getElementsByTagName('h1');
-            for (var i = 0; i < hs.length; i++) {
-                if (HEADINGS.indexOf((hs[i].textContent || '').trim()) !== -1) return true;
-            }
-            return false;
-        }
-        function payload() { return { app_id: "6b36cac757fcf72ff03237d7", preview_type: "sandbox", url_path: window.location.pathname, document_id: documentId }; }
-        function tick() {
-            var now = detect();
-            if (now && !shown) {
-                shown = true;
-                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_SHOWN', payload: payload() }, '*');
-            } else if (!now && (shown || !booted)) {
-                shown = false;
-                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_CLEARED', payload: payload() }, '*');
-            }
-            booted = true;
-        }
-        function start() {
-            tick();
-            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true, characterData: true });
-        }
-        if (document.body) { start(); }
-        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        function fire() { window.parent.postMessage({ type: 'REACT_ROOT_HAS_CHILDREN' }, '*'); }
-        function findRoot() {
-            return document.getElementById('root')
-                || document.getElementById('app')
-                || document.querySelector('[data-react-root]');
-        }
-        // One-shot: wait for DOMContentLoaded (static HTML parsed by then, so the
-        // Base44 convention <div id="root"> is either present or not coming),
-        // observe the root's childList until the first element child appears,
-        // then fire and disconnect. No tree-wide subtree observer.
-        function start() {
-            var root = findRoot();
-            if (!root) return;
-            if (root.childElementCount > 0) { fire(); return; }
-            var obs = new MutationObserver(function() {
-                if (root.childElementCount > 0) { fire(); obs.disconnect(); }
-            });
-            obs.observe(root, { childList: true });
-        }
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', start, { once: true });
-        } else { start(); }
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        function postUnsupported(reason) {
-            window.parent.postMessage({
-                type: 'IFRAME_FIRST_CONTENTFUL_PAINT_UNSUPPORTED',
-                payload: { reason: reason, userAgent: navigator.userAgent }
-            }, '*');
-        }
-        if (typeof PerformanceObserver === 'undefined') {
-            postUnsupported('no_performance_observer');
-            return;
-        }
-        try {
-            var obs = new PerformanceObserver(function(list) {
-                var entries = list.getEntries();
-                for (var i = 0; i < entries.length; i++) {
-                    if (entries[i].name === 'first-contentful-paint') {
-                        obs.disconnect();
-                        window.parent.postMessage({ type: 'IFRAME_FIRST_CONTENTFUL_PAINT' }, '*');
-                        return;
-                    }
-                }
-            });
-            obs.observe({ type: 'paint', buffered: true });
-        } catch (e) {
-            postUnsupported('observe_threw:' + (e && e.name ? e.name : 'Error'));
-        }
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        var APP_ID = "6b36cac757fcf72ff03237d7";
-        var PREVIEW_TYPE = "sandbox";
-        var DEPS_PATH = '/node_modules/.vite/deps/';
-        var fired = false;
-        function isViteDep(url) {
-            return typeof url === 'string' && url.indexOf(DEPS_PATH) !== -1;
-        }
-        var confirmed = {};
-        function looksFailed(entry) {
-            // HTTP failure status (Chrome 109+).
-            if (entry.responseStatus && entry.responseStatus >= 400) return true;
-            // Aborted / blocked / network-error: request ran, nothing decoded.
-            // decodedBodySize === 0 distinguishes from cache hits (Safari has no
-            // deliveryType, so we can't rely on it to exclude cached responses).
-            return entry.transferSize === 0
-                && entry.decodedBodySize === 0
-                && entry.duration > 0
-                && entry.responseEnd > 0;
-        }
-        // WebKit has no responseStatus and zeroes every size on a cache hit, so the
-        // size heuristic alone flags every cached dep. Re-ask the server instead; a
-        // rejected HEAD proves nothing, WebKit aborts it when the frame navigates away.
-        function confirmThenReport(entry) {
-            if (confirmed[entry.name]) return;
-            confirmed[entry.name] = true;
-            fetch(entry.name, { method: 'HEAD', cache: 'no-store' }).then(function(res) {
-                var type = res.headers.get('content-type') || '';
-                if (res.status >= 400 || type.indexOf('text/html') !== -1) report(entry, res.status);
-            }, function() {});
-        }
-        function report(entry, confirmedStatus) {
-            if (fired) return;
-            fired = true;
-            var nativeBuffer = window.__base44_preview_native_failures;
-            if (nativeBuffer && typeof nativeBuffer.append === 'function') {
-                nativeBuffer.append('Failed to load module ' + entry.name);
-            }
-            window.parent.postMessage({
-                type: 'SANDBOX_VITE_DEPS_404',
-                payload: {
-                    app_id: APP_ID,
-                    preview_type: PREVIEW_TYPE,
-                    url: entry.name,
-                    initiator_type: entry.initiatorType,
-                    response_status: entry.responseStatus || confirmedStatus
-                }
-            }, '*');
-        }
-        new PerformanceObserver(function(list) {
-            if (fired) return;
-            var entries = list.getEntries();
-            for (var i = 0; i < entries.length; i++) {
-                if (isViteDep(entries[i].name) && looksFailed(entries[i])) {
-                    if ('responseStatus' in entries[i]) {
-                        report(entries[i]);
-                        return;
-                    }
-                    confirmThenReport(entries[i]);
-                }
-            }
-        }).observe({ type: 'resource', buffered: true });
-    })();
-    </script><script>
-    (function() {
-        if (typeof PerformanceObserver === 'undefined') return;
-        var reported = {};
-        // Only the app's own module trees may put an error over the preview. A page
-        // can load an optional classic script (analytics, a widget) that fails while
-        // the app renders perfectly well; that must not read as broken app code.
-        // Recording is deliberately wider than reporting — the console buffer keeps
-        // every failed module for diagnostics.
-        function isAppModule(path) {
-            return path.indexOf('/src/') === 0 || path.indexOf('/base44/') === 0;
-        }
-        function modulePath(url) {
-            try {
-                var path = new URL(url, window.location.href).pathname;
-                // The bridge probes this standard SDK path opportunistically;
-                // legacy/custom apps are allowed not to provide it.
-                if (path === '/src/api/base44Client.js') return '';
-                if (path.indexOf('/node_modules/.vite/deps/') !== -1) return '';
-                return /[.](?:[cm]?[jt]sx?)$/i.test(path) ? path : '';
-            } catch (e) {
-                return '';
-            }
-        }
-        new PerformanceObserver(function(list) {
-            var entries = list.getEntries();
-            for (var index = 0; index < entries.length; index++) {
-                var entry = entries[index];
-                if (entry.initiatorType !== 'script') continue;
-                var status = entry.responseStatus;
-                if (!status) continue;
-                var path = modulePath(entry.name);
-                if (!path) continue;
-                if (status < 400) {
-                    // Recovered (an HMR fix re-requests it). Forget it, or breaking the
-                    // same path again later this document would be silently suppressed.
-                    delete reported[path];
-                    continue;
-                }
-                var message = status === 404
-                    ? 'Module not found: ' + path
-                    : 'Module failed to load (' + status + '): ' + path;
-                var buffer = window.__base44_preview_native_failures;
-                if (buffer && typeof buffer.append === 'function') buffer.append(message);
-                if (!isAppModule(path) || reported[path] || window.self === window.top) continue;
-                reported[path] = true;
-                window.parent.postMessage({
-                    type: 'SANDBOX_MODULE_LOAD_FAILED',
-                    payload: { path: path, status: status, message: message }
-                }, '*');
-            }
-        }).observe({ type: 'resource', buffered: true });
-    })();
-    </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') return;
-        var DEPS_PATH = '/node_modules/.vite/deps/';
-        var QUIESCENCE_MS = 1500;
-        var POLL_MS = 500;
-        var fired = false;
-        var intervalId = setInterval(function() {
-            if (fired) return;
-            var entries = performance.getEntriesByType('resource');
-            var lastDepEnd = 0;
-            for (var i = 0; i < entries.length; i++) {
-                if (entries[i].name.indexOf(DEPS_PATH) === -1) continue;
-                if (entries[i].responseEnd > lastDepEnd) lastDepEnd = entries[i].responseEnd;
-            }
-            if (lastDepEnd === 0) return;
-            if (performance.now() - lastDepEnd >= QUIESCENCE_MS) {
-                fired = true;
-                clearInterval(intervalId);
-                window.parent.postMessage({ type: 'IFRAME_VITE_DEPS_SETTLED' }, '*');
-            }
-        }, POLL_MS);
-    })();
-    </script><script>
-        window.__base44_sdk_attach = import("/src/api/base44Client.js").then(({ base44 }) => {
-            if (base44) {
-                Object.defineProperty(window, "base44_sdk", {
-                    value: base44,
-                    writable: false,
-                    configurable: true
-                });
-            }
-        }).catch((e) => {
-            // Some legacy/custom apps may not have the standard client module.
-            // Leave window.base44_sdk undefined; PreviewLens can fall back to UI/network checks.
-            window.parent.postMessage({ type: "PREVIEW_LENS_SDK_ATTACH_FAILED", error: String(e) }, "*");
-        });
-        </script><script type="module">
-        try {
-            const { createHotContext } = await import("/@vite/client");
-            const hot = createHotContext("/__builder-bridge-hmr");
-            const previewFEVersion = Number(new URLSearchParams(window.location.search).get("previewFE_version")) || 0;
-        
-            let wsOpenedAt = 0;
-            hot.on("vite:ws:connect", () => {
-                wsOpenedAt = Date.now();
-                window.parent.postMessage({ type: "SANDBOX_WS_CONNECT" }, "*");
-            });
-            hot.on("vite:ws:disconnect", () => {
-                let sw = null;
-                try { sw = navigator.serviceWorker; } catch (e) {}  // SecurityError where storage is denied
-                const staleClient = Date.now() - wsOpenedAt < 1000 && !!(sw && sw.controller);
-                window.parent.postMessage({ type: "SANDBOX_WS_DISCONNECT", payload: { stale_client: staleClient } }, "*");
-                if (!staleClient) return;
-                // Vite awaits this before it reloads, so the reload fetches fresh modules.
-                return Promise.race([
-                    Promise.all([
-                        sw.getRegistrations().then((regs) => Promise.all(regs.map((reg) => reg.unregister()))),
-                        caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))),
-                    ]),
-                    new Promise((resolve) => setTimeout(resolve, 2000)),
-                ]).catch(() => {});
-            });
-    
-            hot.on("vite:error", (payload) => {
-                const err = payload && payload.err && typeof payload.err === "object" ? payload.err : {};
-                const message = typeof err.message === "string" ? err.message : "Unknown build error";
-                const plugin = typeof err.plugin === "string" ? `[plugin:${err.plugin}] ` : "";
-                const details = [`Vite build error: ${plugin}${message}`];
-                const loc = err.loc && typeof err.loc === "object" ? err.loc : null;
-                let file = loc && typeof loc.file === "string"
-                    ? loc.file
-                    : (typeof err.id === "string" ? err.id : "");
-                if (file) {
-                    file = file.split("?")[0];
-                    if (loc && Number.isFinite(loc.line) && Number.isFinite(loc.column)) {
-                        file += `:${loc.line}:${loc.column}`;
-                    }
-                    details.push(`File: ${file}`);
-                }
-                if (typeof err.frame === "string" && err.frame.trim()) details.push(err.frame.trim());
-                if (typeof err.stack === "string" && err.stack.trim()) details.push(err.stack.trim());
-
-                const nativeBuffer = window.__base44_preview_native_failures;
-                if (!nativeBuffer || typeof nativeBuffer.append !== "function") return;
-                nativeBuffer.append(details.join(String.fromCharCode(10)));
-            });
-    
-            let hotUpdateStartedAt = 0;
-            hot.on("vite:beforeUpdate", () => { hotUpdateStartedAt = performance.now(); });
-            hot.on("vite:afterUpdate", () => {
-                const startedAt = hotUpdateStartedAt;
-                requestAnimationFrame(() => {
-                    window.parent.postMessage({ type: "SANDBOX_HOT_UPDATE_PAINTED", duration_ms: performance.now() - startedAt }, "*");
-                });
-            });
-    
-            hot.on("vite:beforeFullReload", (reload) => {
-                window.parent.postMessage({ type: "sandbox:beforeFullReload", payload: {
-                    path: reload?.path ?? null,
-                    triggered_by: reload?.triggeredBy ?? null,
-                    ms_since_ws_connect: wsOpenedAt ? Date.now() - wsOpenedAt : null,  // ~0 = Vite's reload held while no page was connected
-                    page_age_ms: Math.round(performance.now()),
-                } }, "*");
-                if (previewFEVersion > 0) return new Promise(() => {});
-            });
-    
-        } catch (e) {
-            window.parent.postMessage({ type: "SANDBOX_WS_ATTACH_FAILED", error: String(e) }, "*");
-        }
-        </script><script>
-        (function() {
-            var INTERVAL_MS = 30 * 60 * 1000;
-            var PROBE_MS = 15 * 1000;
-            var last = Date.now();
-            function renew() {
-                last = Date.now();
-                fetch("/base44-preview-session", {
-                    credentials: 'same-origin', cache: 'no-store', headers: {"x-base44-preview-keepalive": "1"}
-                }).then(function(r) {
-                    if ((r.status === 401 || r.status === 403) && window.self !== window.top) window.parent.postMessage({ type: "preview:requestRefresh" }, '*');
-                }).catch(function() {});
-            }
-            setInterval(renew, INTERVAL_MS);
-            document.addEventListener('visibilitychange', function() {
-                if (document.visibilityState === 'visible' && Date.now() - last >= INTERVAL_MS) renew();
-            });
-            // A refused module is an opaque load error (WebKit has no responseStatus), and a grant keyed on IP+UA
-            // ends mid-page when the client's IP changes, so ask whether the session is still there.
-            var pending = 0;
-            function probe() {
-                var wait = last + PROBE_MS - Date.now();
-                if (wait <= 0) renew();
-                else if (!pending) pending = setTimeout(function() { pending = 0; renew(); }, wait);
-            }
-            window.addEventListener('error', probe, true);
-            window.addEventListener('unhandledrejection', probe);
-        })();
-        </script><script>
-    (function() {
-        if (window.self === window.top) return;
-        var lastUrl = window.location.href;
-        function notify() {
-            var url = window.location.href;
-            if (url === lastUrl) return;
-            lastUrl = url;
-            window.parent.postMessage({ type: 'APP_CHANGED_URL', url: url }, '*');
-        }
-        var origPush = history.pushState.bind(history);
-        history.pushState = function() { origPush.apply(history, arguments); notify(); };
-        var origReplace = history.replaceState.bind(history);
-        history.replaceState = function() { origReplace.apply(history, arguments); notify(); };
-        window.addEventListener('popstate', notify);
-        window.parent.postMessage({ type: 'APP_CHANGED_URL', url: window.location.href }, '*');
-    })();
-    </script></head>
+</head>
 <body>
 <div class="app">
 
@@ -790,8 +165,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
         <button type="button" class="btn" id="loadSkinBtn">+ Load Skin UV</button>
         <button type="button" class="btn" id="builtInBtn">Use Built-in UV</button>
       </div>
+      <button type="button" class="btn" id="autoFitBtn">Auto-Fit to Skin</button>
       <input type="file" id="skinFile" accept="image/*" hidden>
-      <p class="note">Preview only — the skin is never baked into the exported BOM PNGs.</p>
+      <p class="note">Built-in neutral preview is generated locally. Auto-fit estimates landmarks from skin color and contrast; verify alignment with the independent fit controls.</p>
     </section>
 
     <nav class="steps">
@@ -803,15 +179,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
     <div class="panel" data-panel="eyes">
       <section class="card">
         <header class="card-head">
-          <h2>Eyeshadow Styles</h2>
+          <h2>Procedural Eyes &amp; Liner</h2>
           <button type="button" class="pill on" id="eyeToggle">Makeup On</button>
         </header>
         <div class="swatches" id="eyeStyles"></div>
         <div class="vars">
-          <p class="vars-label">Variations</p>
-          <div class="grid4" id="eyeVariations"></div>
+          <p class="vars-label">Color Variations</p>
+          <div class="grid4" id="eyePalettes"></div>
         </div>
-        <p class="note">Every style is built from your own five layers — recoloured, never redrawn.</p>
+        <button type="button" class="btn primary" id="randomizeLook">Generate / Randomize Look</button>
+        <p class="note">All eye colors and details are generated locally on transparent alpha.</p>
       </section>
     </div>
 
@@ -823,10 +200,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
         </header>
         <div class="swatches" id="lipShades"></div>
         <div class="vars">
-          <p class="vars-label">Finish</p>
+          <p class="vars-label">Lip Finish</p>
           <div class="grid4" id="lipFinishes"></div>
         </div>
-        <p class="note">The lips are their own layer, set apart from the eyes. Choose Natural to leave the skin's own lips untouched.</p>
+        <p class="note">Liner, ombré color, texture and highlights are rendered on an independent transparent lip layer.</p>
       </section>
     </div>
 
@@ -839,40 +216,28 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
           <button type="button" class="btn on" data-res="2048">2048 × 2048</button>
         </div>
         <div class="stack" style="margin-top:8px">
-          <button type="button" class="btn primary" id="exportAlpha">Export Makeup PNG (True Alpha)</button>
-          <button type="button" class="btn" id="exportPreview">Export Preview PNG</button>
+          <button type="button" class="btn primary" id="exportEyes">Export Eyes Only (True Alpha PNG)</button>
+          <button type="button" class="btn" id="exportLips">Export Lips Only (True Alpha PNG)</button>
+          <button type="button" class="btn" id="exportCombined">Export Full Makeup Combined (True Alpha PNG)</button>
+          <button type="button" class="btn" id="exportPreview">Export Preview with Skin PNG</button>
         </div>
-        <p class="note">True alpha keeps the background transparent for BOM layers. The preview export keeps the skin, so you can show the look.</p>
+        <p class="note">Eyes and lips export as separate transparent BOM layers, or together. Preview includes the currently visible skin guide.</p>
       </section>
     </div>
 
     <section class="card" id="fitCard">
       <header class="card-head">
-        <h2>Fit Layer on EvoX Face</h2>
+        <h2>Independent Layer Fit</h2>
         <button type="button" class="pill" id="resetFit">Reset</button>
       </header>
-      <div class="fit">
-        <div class="fit-row">
-          <div class="fit-top"><span>Layer Opacity</span><span class="fit-val" id="vOpacity">100%</span></div>
-          <input type="range" id="rOpacity" min="0" max="100" step="1" value="100">
-        </div>
-        <div class="fit-row">
-          <div class="fit-top"><span>Layer Scale</span><span class="fit-val" id="vScale">100%</span></div>
-          <input type="range" id="rScale" min="80" max="120" step="1" value="100">
-        </div>
-        <div class="fit-row">
-          <div class="fit-top"><span>Horizontal Offset X</span><span class="fit-val" id="vX">0 px</span></div>
-          <input type="range" id="rX" min="-80" max="80" step="1" value="0">
-        </div>
-        <div class="fit-row">
-          <div class="fit-top"><span>Vertical Offset Y</span><span class="fit-val" id="vY">0 px</span></div>
-          <input type="range" id="rY" min="-80" max="80" step="1" value="0">
-        </div>
-        <div class="fit-row">
-          <div class="fit-top"><span>Custom Hue Shift</span><span class="fit-val" id="vHue">0°</span></div>
-          <input type="range" id="rHue" min="-180" max="180" step="1" value="0">
-        </div>
-      </div>
+      <details open>
+        <summary>Eyes and eyelid fit</summary>
+        <div class="fit" id="eyeFitControls"></div>
+      </details>
+      <details>
+        <summary>Lip fit</summary>
+        <div class="fit" id="lipFitControls"></div>
+      </details>
     </section>
   </aside>
 
@@ -911,51 +276,47 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
   'use strict';
 
   var BASE = 1024;
-
-  var HOST = 'https://lianna-makeup-studio.base44.app/makeup/';
-
-  var SRC = {
-    rhinestone: HOST + 'rhinestone.png',
-    silver: HOST + 'silver.png',
-    violet: HOST + 'violet.png',
-    rose: HOST + 'rose.png',
-    teal: HOST + 'teal.png',
-    skin: HOST + 'skin.png'
-  };
-
-  var TINTS = [
-    { k: null, w: 'Natural' },
-    { k: '#E08A8A', w: 'Rose' },
-    { k: '#A98BE0', w: 'Violet' },
-    { k: '#5FC6C0', w: 'Teal' },
-    { k: '#C9494F', w: 'Crimson' },
-    { k: '#E5B96A', w: 'Gold' }
+  var PALETTES = [
+    { n: 'Rosewood', c: '#9F526C', hi: '#E8A5B2' },
+    { n: 'Champagne', c: '#B78A50', hi: '#F3D69A' },
+    { n: 'Violet', c: '#75528E', hi: '#C4A5E8' },
+    { n: 'Teal', c: '#287C7C', hi: '#8EE0D4' },
+    { n: 'Copper', c: '#A65737', hi: '#E89D66' },
+    { n: 'Midnight', c: '#373B63', hi: '#9BAAF0' },
+    { n: 'Velvet', c: '#713E48', hi: '#CC8790' },
+    { n: 'Moss', c: '#52664A', hi: '#B4C78A' },
+    { n: 'Onyx', c: '#29252D', hi: '#C2B9C9' },
+    { n: 'Peach', c: '#C57468', hi: '#F2B7A1' }
   ];
 
-  var BASE_NAMES = {
-    rhinestone: ['Rhinestone Noir', 'Rhinestone Rose', 'Rhinestone Violet', 'Rhinestone Teal', 'Rhinestone Crimson', 'Rhinestone Gold'],
-    silver: ['Silver Ice', 'Silver Rose', 'Silver Violet', 'Silver Teal', 'Silver Crimson', 'Silver Gold'],
-    violet: ['Violet Glow', 'Violet Rose', 'Violet Orchid', 'Violet Teal', 'Violet Crimson', 'Violet Gold'],
-    rose: ['Rose Gold', 'Rose Blush', 'Rose Plum', 'Rose Teal', 'Rose Crimson', 'Rose Amber'],
-    teal: ['Teal Glow', 'Teal Mint', 'Teal Violet', 'Teal Ocean', 'Teal Crimson', 'Teal Gold']
-  };
-
-  var STYLES = [];
-  ['rhinestone', 'silver', 'violet', 'rose', 'teal'].forEach(function (base) {
-    BASE_NAMES[base].forEach(function (name, i) {
-      STYLES.push({ n: name, b: base, t: TINTS[i].k });
-    });
-  });
-
-  var VARIATIONS = {
-    'Soft': { alpha: 0.55, filter: 'none' },
-    'Original': { alpha: 1, filter: 'none' },
-    'Intense': { alpha: 1, filter: 'contrast(1.18) saturate(1.25)' },
-    'Glitter Pop': { alpha: 1, filter: 'brightness(1.18) contrast(1.1)' }
-  };
+  var EYE_STYLES = [
+    { n: 'Soft Cut-Crease Glam', mode: 'cut' },
+    { n: 'Fox-Eye Graphic Wing', mode: 'wing' },
+    { n: 'Smokey Halo', mode: 'halo' },
+    { n: 'Sunset Shimmer', mode: 'shimmer' },
+    { n: 'Rhinestone Editorial', mode: 'crystal' },
+    { n: 'Velvet Brown Everyday', mode: 'velvet' },
+    { n: 'Rose Gold Dew', mode: 'dew' },
+    { n: 'Midnight Glitter Dust', mode: 'glitter' },
+    { n: 'Inner-Corner Highlight', mode: 'inner' },
+    { n: 'Double Wing Liner', mode: 'double' },
+    { n: 'Classic Cat Eye', mode: 'cat' },
+    { n: 'Lavender Dream', mode: 'lavender' },
+    { n: 'Ocean Teal', mode: 'ocean' },
+    { n: 'Golden Hour', mode: 'gold' },
+    { n: 'Plum Smoke', mode: 'plum' },
+    { n: 'Emerald Jewel', mode: 'emerald' },
+    { n: 'Barely-There Taupe', mode: 'taupe' },
+    { n: 'Silver Stardust', mode: 'silver' },
+    { n: 'Neon Pop', mode: 'neon' },
+    { n: 'Bridal Champagne', mode: 'bridal' },
+    { n: 'Copper Halo', mode: 'copper' },
+    { n: 'Burgundy Velvet', mode: 'burgundy' },
+    { n: 'Sapphire Night', mode: 'sapphire' },
+    { n: 'Soft Peach Wash', mode: 'peach' }
+  ];
 
   var LIP_SHADES = [
-    { n: 'Natural', c: null },
     { n: 'Nude Rose', c: '#C98B7E' },
     { n: 'Blush', c: '#D68C93' },
     { n: 'Peony', c: '#C9677E' },
@@ -971,195 +332,453 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
     { n: 'Fuchsia', c: '#C23F8C' },
     { n: 'Vamp', c: '#5E1B28' }
   ];
-
-  var FINISHES = { 'Matte': 0.95, 'Satin': 0.8, 'Gloss': 0.66, 'Metallic': 0.72 };
+  var LIP_FINISHES = ['Velvet Matte', 'Juicy Glass Gloss', 'Soft Blurred Tint', 'Satin'];
 
   var state = {
     step: 'eyes',
     skinOn: true,
     customSkin: null,
-    eyeOn: true, eyeStyle: 0, eyeVar: 'Original',
-    lipOn: true, lipShade: 0, lipFinish: 'Satin',
-    fit: { opacity: 100, scale: 100, x: 0, y: 0, hue: 0 },
-    zoom: 1, panX: 0, panY: 0,
+    eyeOn: true,
+    eyeStyle: 0,
+    palette: 0,
+    lipOn: true,
+    lipShade: 0,
+    lipFinish: LIP_FINISHES[0],
+    eyeFit: { opacity: 100, scale: 100, x: 0, y: 0, spacing: 0, tilt: 0, lidHeight: 100, curve: 0, hue: 0 },
+    lipFit: { opacity: 100, scale: 100, x: 0, y: 0, width: 100, hue: 0 },
+    zoom: 1,
+    panX: 0,
+    panY: 0,
     res: 2048,
     hold: false
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var view = $('#view');
   var vctx = view.getContext('2d');
   var frame = $('#frame');
   var inner = $('#inner');
   var toastEl = $('#toast');
   var toastTimer = 0;
-  var IMG = {};
-  var ready = false;
+  var raf = 0;
 
-  function toast(msg) {
-    toastEl.textContent = msg;
+  function toast(message) {
+    toastEl.textContent = message;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
   }
 
-  function loadImg(src, plain) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      if (!plain) img.crossOrigin = 'anonymous';
-      img.onload = function () { resolve(img); };
-      img.onerror = function () {
-        if (!plain) { loadImg(src, true).then(resolve, reject); return; }
-        reject(new Error(src));
-      };
-      img.src = src;
-    });
+  function rgba(hex, alpha) {
+    var value = hex.replace('#', '');
+    var number = parseInt(value, 16);
+    return 'rgba(' + ((number >> 16) & 255) + ',' + ((number >> 8) & 255) + ',' + (number & 255) + ',' + alpha + ')';
   }
 
-  function skinImage() { return state.customSkin || IMG.skin; }
-
-  /* ---------------- eye layer: your PNG, recoloured ---------------- */
-  function eyeLayer(style, size) {
-    var c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    var x = c.getContext('2d');
-    var src = IMG[style.b];
-    x.drawImage(src, 0, 0, size, size);
-    if (style.t) {
-      x.globalCompositeOperation = 'color';
-      x.fillStyle = style.t;
-      x.fillRect(0, 0, size, size);
-      x.globalCompositeOperation = 'destination-in';
-      x.drawImage(src, 0, 0, size, size);
-    }
-    return c;
-  }
-
-  var mainLayer = null;
-  var mainLayerKey = '';
-
-  function currentEyeLayer() {
-    var key = state.eyeStyle + '|' + state.eyeVar;
-    if (!mainLayer || mainLayerKey !== key) {
-      mainLayer = eyeLayer(STYLES[state.eyeStyle], BASE);
-      mainLayerKey = key;
-    }
-    return mainLayer;
-  }
-
-  /* ---------------- lip layer: your skin's own lips, tinted ---------------- */
-  var lipMask = null;
-  var lipMaskFor = null;
-
-  function buildLipMask() {
-    var img = skinImage();
+  function makeNeutralSkin() {
     var c = document.createElement('canvas');
     c.width = BASE;
     c.height = BASE;
     var x = c.getContext('2d');
-    x.drawImage(img, 0, 0, BASE, BASE);
-    var d = x.getImageData(0, 0, BASE, BASE);
-    var p = d.data;
-    for (var i = 0; i < p.length; i += 4) {
-      var idx = i / 4;
-      var px = idx % BASE;
-      var py = (idx - px) / BASE;
-      var a = 0;
-      if (px > 366 && px < 660 && py > 690 && py < 905) {
-        var r = p[i], g = p[i + 1], b = p[i + 2];
-        var redness = (r - g) + (r - b) * 0.35;
-        if (redness > 42 && r > 110) a = clamp((redness - 42) / 40, 0, 1);
+    var background = x.createLinearGradient(0, 0, 0, BASE);
+    background.addColorStop(0, '#d7ad98');
+    background.addColorStop(0.5, '#d6a48c');
+    background.addColorStop(1, '#a97868');
+    x.fillStyle = background;
+    x.fillRect(0, 0, BASE, BASE);
+
+    var face = x.createRadialGradient(512, 530, 80, 512, 535, 430);
+    face.addColorStop(0, '#f0cbb5');
+    face.addColorStop(0.64, '#dcae96');
+    face.addColorStop(1, '#986d62');
+    x.fillStyle = face;
+    x.beginPath();
+    x.ellipse(512, 526, 334, 465, 0, 0, Math.PI * 2);
+    x.fill();
+
+    [[180, 555], [844, 555]].forEach(function (ear) {
+      var g = x.createRadialGradient(ear[0], ear[1], 8, ear[0], ear[1], 75);
+      g.addColorStop(0, '#c18e7c');
+      g.addColorStop(1, '#e1b39a');
+      x.fillStyle = g;
+      x.beginPath();
+      x.ellipse(ear[0], ear[1], 56, 106, 0, 0, Math.PI * 2);
+      x.fill();
+    });
+
+    var forehead = x.createRadialGradient(512, 335, 30, 512, 335, 300);
+    forehead.addColorStop(0, 'rgba(255,235,215,.27)');
+    forehead.addColorStop(1, 'rgba(255,235,215,0)');
+    x.fillStyle = forehead;
+    x.fillRect(220, 100, 584, 430);
+
+    [-1, 1].forEach(function (side) {
+      var cx = 512 + side * 128;
+      var socket = x.createRadialGradient(cx, 548, 8, cx, 548, 108);
+      socket.addColorStop(0, 'rgba(113,69,67,.28)');
+      socket.addColorStop(1, 'rgba(113,69,67,0)');
+      x.fillStyle = socket;
+      x.beginPath();
+      x.ellipse(cx, 548, 112, 62, 0, 0, Math.PI * 2);
+      x.fill();
+      x.beginPath();
+      x.moveTo(cx - 88, 536);
+      x.quadraticCurveTo(cx, 486, cx + 88, 536);
+      x.strokeStyle = 'rgba(83,55,49,.62)';
+      x.lineWidth = 12;
+      x.lineCap = 'round';
+      x.stroke();
+      x.beginPath();
+      x.ellipse(cx, 552, 68, 23, 0, 0, Math.PI * 2);
+      x.fillStyle = 'rgba(244,224,205,.85)';
+      x.fill();
+      x.beginPath();
+      x.ellipse(cx, 552, 15, 18, 0, 0, Math.PI * 2);
+      x.fillStyle = '#79574b';
+      x.fill();
+      x.beginPath();
+      x.ellipse(cx, 552, 7, 11, 0, 0, Math.PI * 2);
+      x.fillStyle = '#30272a';
+      x.fill();
+      x.beginPath();
+      x.ellipse(cx - 4, 547, 3, 4, 0, 0, Math.PI * 2);
+      x.fillStyle = 'rgba(255,255,255,.82)';
+      x.fill();
+      x.beginPath();
+      x.moveTo(cx - 77, 550);
+      x.quadraticCurveTo(cx, 520, cx + 78, 550);
+      x.strokeStyle = 'rgba(92,53,52,.65)';
+      x.lineWidth = 4;
+      x.stroke();
+    });
+
+    var nose = x.createLinearGradient(0, 565, 0, 715);
+    nose.addColorStop(0, 'rgba(115,72,65,0)');
+    nose.addColorStop(0.65, 'rgba(115,72,65,.14)');
+    nose.addColorStop(1, 'rgba(255,229,206,.22)');
+    x.fillStyle = nose;
+    x.beginPath();
+    x.moveTo(493, 572);
+    x.quadraticCurveTo(512, 560, 531, 572);
+    x.lineTo(555, 690);
+    x.quadraticCurveTo(512, 720, 469, 690);
+    x.closePath();
+    x.fill();
+    x.beginPath();
+    x.moveTo(477, 696);
+    x.quadraticCurveTo(512, 720, 547, 696);
+    x.strokeStyle = 'rgba(117,73,65,.32)';
+    x.lineWidth = 5;
+    x.stroke();
+
+    drawNeutralMouth(x);
+    var noise = x.getImageData(0, 0, BASE, BASE);
+    for (var y = 0; y < BASE; y++) {
+      for (var px = 0; px < BASE; px++) {
+        var idx = (y * BASE + px) * 4;
+        var grain = (Math.sin(px * 12.9898 + y * 78.233) * 43758.5453) % 1;
+        var delta = grain * 2.2;
+        noise.data[idx] = clamp(noise.data[idx] + delta, 0, 255);
+        noise.data[idx + 1] = clamp(noise.data[idx + 1] + delta * 0.8, 0, 255);
+        noise.data[idx + 2] = clamp(noise.data[idx + 2] + delta * 0.6, 0, 255);
       }
-      p[i] = 255;
-      p[i + 1] = 255;
-      p[i + 2] = 255;
-      p[i + 3] = a * 255;
     }
-    x.putImageData(d, 0, 0);
-    lipMask = c;
-    lipMaskFor = img;
+    x.putImageData(noise, 0, 0);
+    return c;
   }
 
-  function lipLayer(size) {
-    var shade = LIP_SHADES[state.lipShade];
-    if (!shade || !shade.c) return null;
-    if (!lipMask || lipMaskFor !== skinImage()) buildLipMask();
+  function drawNeutralMouth(x) {
+    x.save();
+    x.translate(512, 768);
+    traceLips(x);
+    var lip = x.createLinearGradient(0, -26, 0, 30);
+    lip.addColorStop(0, '#b47773');
+    lip.addColorStop(0.52, '#c88782');
+    lip.addColorStop(1, '#9d6664');
+    x.fillStyle = lip;
+    x.fill();
+    x.restore();
+  }
+
+  function traceLips(x) {
+    x.beginPath();
+    x.moveTo(-106, 0);
+    x.bezierCurveTo(-82, -8, -56, -28, -33, -25);
+    x.bezierCurveTo(-17, -24, -9, -15, 0, -13);
+    x.bezierCurveTo(9, -15, 17, -24, 33, -25);
+    x.bezierCurveTo(56, -28, 82, -8, 106, 0);
+    x.bezierCurveTo(80, 20, 52, 30, 23, 28);
+    x.bezierCurveTo(11, 27, 5, 23, 0, 21);
+    x.bezierCurveTo(-5, 23, -11, 27, -23, 28);
+    x.bezierCurveTo(-52, 30, -80, 20, -106, 0);
+    x.closePath();
+  }
+
+  var builtInSkin = makeNeutralSkin();
+
+  function drawEyeDetails(x, style, palette) {
+    var mode = style.mode;
+    var color = palette.c;
+    var accent = palette.hi;
+    var crease = state.eyeFit.curve;
+    var shadow = x.createRadialGradient(0, -7, 7, 0, -4, 110);
+    shadow.addColorStop(0, rgba(color, mode === 'taupe' ? 0.24 : 0.57));
+    shadow.addColorStop(0.63, rgba(color, 0.34));
+    shadow.addColorStop(1, rgba(color, 0));
+    x.fillStyle = shadow;
+    x.beginPath();
+    x.ellipse(0, -1, 108, 61, 0, 0, Math.PI * 2);
+    x.fill();
+
+    x.beginPath();
+    x.moveTo(-98, 1);
+    x.bezierCurveTo(-60, -39 - crease, 43, -42 - crease, 98, 0);
+    x.bezierCurveTo(58, 25, -54, 29, -98, 1);
+    x.closePath();
+    var lid = x.createLinearGradient(0, -36, 0, 24);
+    lid.addColorStop(0, rgba(color, 0.83));
+    lid.addColorStop(0.56, rgba(accent, mode === 'taupe' ? 0.12 : 0.42));
+    lid.addColorStop(1, rgba(color, 0.08));
+    x.fillStyle = lid;
+    x.fill();
+
+    x.beginPath();
+    x.moveTo(-86, -9);
+    x.bezierCurveTo(-47, -49 - crease, 47, -49 - crease, 86, -9);
+    x.strokeStyle = rgba(color, mode === 'inner' ? 0.42 : 0.76);
+    x.lineWidth = mode === 'cut' || mode === 'halo' ? 3.2 : 2;
+    x.stroke();
+
+    if (mode === 'cut') {
+      x.beginPath();
+      x.moveTo(-70, -21);
+      x.bezierCurveTo(-30, -58 - crease, 38, -57 - crease, 72, -20);
+      x.strokeStyle = rgba(accent, 0.95);
+      x.lineWidth = 3.5;
+      x.stroke();
+      x.beginPath();
+      x.ellipse(0, -7, 55, 19, 0, 0, Math.PI * 2);
+      x.fillStyle = rgba('#fff4e6', 0.35);
+      x.fill();
+    }
+    if (mode === 'halo' || mode === 'copper' || mode === 'shimmer') {
+      var glow = x.createRadialGradient(0, -7, 3, 0, -7, 47);
+      glow.addColorStop(0, rgba(accent, 0.88));
+      glow.addColorStop(1, rgba(accent, 0));
+      x.fillStyle = glow;
+      x.beginPath();
+      x.ellipse(0, -7, 48, 25, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+    if (mode === 'inner') {
+      var inner = x.createRadialGradient(76, -2, 1, 76, -2, 34);
+      inner.addColorStop(0, rgba(accent, 0.98));
+      inner.addColorStop(1, rgba(accent, 0));
+      x.fillStyle = inner;
+      x.beginPath();
+      x.ellipse(76, -2, 35, 29, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+    if (mode === 'wing' || mode === 'cat' || mode === 'double' || mode === 'neon') {
+      x.beginPath();
+      x.moveTo(-89, -4);
+      x.bezierCurveTo(-43, -25, 36, -25, 90, -3);
+      x.bezierCurveTo(40, -14, -40, -14, -89, 4);
+      x.closePath();
+      x.fillStyle = rgba(mode === 'neon' ? accent : '#21151d', 0.98);
+      x.fill();
+      x.beginPath();
+      x.moveTo(-89, -4);
+      x.lineTo(-132, -34);
+      x.quadraticCurveTo(-116, -5, -89, 4);
+      x.closePath();
+      x.fill();
+      if (mode === 'double') {
+        x.beginPath();
+        x.moveTo(-70, -34);
+        x.quadraticCurveTo(5, -56, 70, -28);
+        x.moveTo(-78, -31);
+        x.lineTo(-123, -52);
+        x.strokeStyle = rgba(accent, 0.95);
+        x.lineWidth = 3;
+        x.stroke();
+      }
+    }
+    if (mode === 'crystal' || mode === 'glitter' || mode === 'silver' || mode === 'bridal') {
+      for (var i = 0; i < 34; i++) {
+        var px = -66 + ((i * 37) % 133);
+        var py = -37 + ((i * 19) % 37);
+        var radius = i % 9 === 0 ? 2.5 : 1.2;
+        x.beginPath();
+        x.arc(px, py, radius, 0, Math.PI * 2);
+        x.fillStyle = i % 3 === 0 ? rgba(accent, 0.9) : 'rgba(255,244,227,.76)';
+        x.fill();
+      }
+    }
+    if (mode === 'velvet' || mode === 'taupe' || mode === 'plum' || mode === 'burgundy' || mode === 'peach' || mode === 'lavender' || mode === 'ocean' || mode === 'emerald' || mode === 'gold' || mode === 'sapphire') {
+      x.beginPath();
+      x.moveTo(-82, 6);
+      x.quadraticCurveTo(0, 28, 82, 6);
+      x.strokeStyle = rgba(color, 0.58);
+      x.lineWidth = 5;
+      x.stroke();
+    }
+    if (mode === 'dew' || mode === 'shimmer' || mode === 'bridal' || mode === 'gold') {
+      x.beginPath();
+      x.moveTo(-30, -15);
+      x.quadraticCurveTo(0, -24, 28, -14);
+      x.strokeStyle = 'rgba(255,247,228,.8)';
+      x.lineWidth = 2;
+      x.stroke();
+    }
+  }
+
+  function eyeLayer(size, style) {
     var c = document.createElement('canvas');
     c.width = size;
     c.height = size;
     var x = c.getContext('2d');
-    x.drawImage(lipMask, 0, 0, size, size);
-    x.globalCompositeOperation = 'source-in';
-    x.fillStyle = shade.c;
-    x.fillRect(0, 0, size, size);
+    var palette = PALETTES[state.palette];
+    var k = size / BASE;
+    x.scale(k, k);
+    [-1, 1].forEach(function (side) {
+      var distance = 128 + state.eyeFit.spacing / 2;
+      x.save();
+      x.translate(BASE / 2 + side * distance + state.eyeFit.x, 548 + state.eyeFit.y);
+      x.rotate(-side * state.eyeFit.tilt * Math.PI / 180);
+      if (side === 1) x.scale(-1, 1);
+      x.scale(state.eyeFit.scale / 100, state.eyeFit.lidHeight / 100);
+      drawEyeDetails(x, style, palette);
+      x.restore();
+    });
     return c;
   }
 
-  /* ---------------- compositing ---------------- */
-  function applyFit(ctx, size, draw) {
-    var k = size / BASE;
-    ctx.save();
-    ctx.globalAlpha = state.fit.opacity / 100;
-    if ('filter' in ctx && state.fit.hue) ctx.filter = 'hue-rotate(' + state.fit.hue + 'deg)';
-    ctx.translate(size / 2 + state.fit.x * k, size / 2 + state.fit.y * k);
-    ctx.scale(state.fit.scale / 100, state.fit.scale / 100);
-    ctx.translate(-size / 2, -size / 2);
-    draw();
-    ctx.restore();
-  }
+  function lipLayer(size) {
+    var shade = LIP_SHADES[state.lipShade];
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var x = c.getContext('2d');
+    x.scale(size / BASE, size / BASE);
+    x.translate(BASE / 2 + state.lipFit.x, 768 + state.lipFit.y);
+    x.scale(state.lipFit.scale * state.lipFit.width / 10000, state.lipFit.scale / 100);
+    var blur = state.lipFinish === 'Soft Blurred Tint' ? 8 : 2;
 
-  function paint(ctx, size, opts) {
-    var o = opts || {};
-    var withSkin = o.withSkin !== false;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    if ('filter' in ctx) ctx.filter = 'none';
-    ctx.clearRect(0, 0, size, size);
-    var skin = skinImage();
-    if (withSkin && state.skinOn && skin) ctx.drawImage(skin, 0, 0, size, size);
-    if (!ready || state.hold) return;
+    traceLips(x);
+    x.save();
+    x.shadowColor = shade.c;
+    x.shadowBlur = blur;
+    x.fillStyle = shade.c;
+    x.fill();
+    x.restore();
 
-    if (state.eyeOn) {
-      var v = VARIATIONS[state.eyeVar] || VARIATIONS.Original;
-      applyFit(ctx, size, function () {
-        ctx.globalAlpha = (state.fit.opacity / 100) * v.alpha;
-        if ('filter' in ctx) {
-          var parts = [];
-          if (state.fit.hue) parts.push('hue-rotate(' + state.fit.hue + 'deg)');
-          if (v.filter !== 'none') parts.push(v.filter);
-          ctx.filter = parts.length ? parts.join(' ') : 'none';
-        }
-        ctx.drawImage(currentEyeLayer(), 0, 0, size, size);
-      });
-    }
+    x.save();
+    traceLips(x);
+    x.clip();
+    var gradient = x.createLinearGradient(0, -29, 0, 31);
+    gradient.addColorStop(0, shade.c);
+    gradient.addColorStop(0.56, rgba(shade.c, 0.9));
+    gradient.addColorStop(1, 'rgba(52,12,25,.72)');
+    x.fillStyle = gradient;
+    x.fillRect(-112, -31, 224, 64);
 
-    if (state.lipOn) {
-      var lip = lipLayer(size);
-      if (lip) {
-        applyFit(ctx, size, function () {
-          ctx.globalAlpha = (state.fit.opacity / 100) * (FINISHES[state.lipFinish] || 0.8);
-          if ('filter' in ctx) ctx.filter = state.fit.hue ? 'hue-rotate(' + state.fit.hue + 'deg)' : 'none';
-          ctx.globalCompositeOperation = 'color';
-          ctx.drawImage(lip, 0, 0);
-        });
-        ctx.globalCompositeOperation = 'source-over';
+    x.beginPath();
+    x.moveTo(-101, 0);
+    x.bezierCurveTo(-62, -12, -30, -18, 0, -16);
+    x.bezierCurveTo(30, -18, 62, -12, 101, 0);
+    x.strokeStyle = 'rgba(65,13,28,.76)';
+    x.lineWidth = 2.2;
+    x.lineCap = 'round';
+    x.stroke();
+
+    var ombre = x.createRadialGradient(0, 15, 1, 0, 15, 62);
+    ombre.addColorStop(0, 'rgba(255,221,214,.32)');
+    ombre.addColorStop(1, 'rgba(255,221,214,0)');
+    x.fillStyle = ombre;
+    x.fillRect(-65, -2, 130, 32);
+
+    if (state.lipFinish === 'Velvet Matte') {
+      for (var i = -7; i <= 7; i++) {
+        var px = i * 10;
+        x.beginPath();
+        x.moveTo(px, 4);
+        x.quadraticCurveTo(px - 2, 13, px + 1, 22);
+        x.strokeStyle = 'rgba(61,14,24,.16)';
+        x.lineWidth = 0.8;
+        x.stroke();
       }
+      x.beginPath();
+      x.moveTo(-39, 17);
+      x.quadraticCurveTo(0, 24, 39, 17);
+      x.strokeStyle = 'rgba(255,233,222,.2)';
+      x.lineWidth = 1.8;
+      x.stroke();
+    } else if (state.lipFinish === 'Juicy Glass Gloss') {
+      [[-34, 12, 5], [-10, 17, 3], [15, 13, 4], [40, 10, 2.5]].forEach(function (point) {
+        x.beginPath();
+        x.ellipse(point[0], point[1], point[2] * 2, point[2], -0.2, 0, Math.PI * 2);
+        x.fillStyle = 'rgba(255,255,255,.84)';
+        x.fill();
+      });
+      x.beginPath();
+      x.moveTo(-55, -7);
+      x.bezierCurveTo(-39, -15, -22, -15, -9, -11);
+      x.strokeStyle = 'rgba(255,255,255,.62)';
+      x.lineWidth = 2.5;
+      x.stroke();
+    } else if (state.lipFinish === 'Satin') {
+      x.beginPath();
+      x.moveTo(-38, 15);
+      x.quadraticCurveTo(0, 20, 37, 14);
+      x.strokeStyle = 'rgba(255,255,255,.35)';
+      x.lineWidth = 2;
+      x.stroke();
+    }
+    x.restore();
+    return c;
+  }
+
+  function getSkinImage() { return state.customSkin || builtInSkin; }
+
+  function paint(ctx, size, options) {
+    var opts = options || {};
+    var includeSkin = opts.withSkin !== false && (opts.forceSkin || state.skinOn);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'none';
+    ctx.clearRect(0, 0, size, size);
+    if (includeSkin) ctx.drawImage(getSkinImage(), 0, 0, size, size);
+    if (state.hold) return;
+
+    if (opts.eyes !== false && state.eyeOn) {
+      ctx.save();
+      ctx.globalAlpha = state.eyeFit.opacity / 100;
+      ctx.filter = state.eyeFit.hue ? 'hue-rotate(' + state.eyeFit.hue + 'deg)' : 'none';
+      ctx.drawImage(eyeLayer(size, EYE_STYLES[state.eyeStyle]), 0, 0);
+      ctx.restore();
+    }
+    if (opts.lips !== false && state.lipOn) {
+      ctx.save();
+      ctx.globalAlpha = state.lipFit.opacity / 100;
+      ctx.filter = state.lipFit.hue ? 'hue-rotate(' + state.lipFit.hue + 'deg)' : 'none';
+      ctx.drawImage(lipLayer(size), 0, 0);
+      ctx.restore();
     }
   }
 
-  var raf = 0;
   function schedule() {
     if (raf) return;
-    raf = requestAnimationFrame(function () { raf = 0; paint(vctx, BASE, { withSkin: true }); });
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      paint(vctx, BASE);
+    });
   }
 
-  /* ---------------- export ---------------- */
-  function exportPNG(withSkin) {
+  function exportPNG(kind) {
     var size = state.res;
     var c = document.createElement('canvas');
     c.width = size;
@@ -1167,190 +786,338 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
     var cx = c.getContext('2d');
     var wasHold = state.hold;
     state.hold = false;
-    paint(cx, size, { withSkin: withSkin && state.skinOn });
+    paint(cx, size, {
+      withSkin: kind === 'preview',
+      forceSkin: kind === 'preview',
+      eyes: kind !== 'lips',
+      lips: kind !== 'eyes'
+    });
     state.hold = wasHold;
-
-    try {
-      c.toBlob(onBlob, 'image/png');
-    } catch (err) {
-      toast('Export blocked — reload the page and try again');
-    }
-
-    function onBlob(blob) {
-      if (!blob) { toast('Export failed — try again'); return; }
+    c.toBlob(function (blob) {
+      if (!blob) {
+        toast('Export failed — try again');
+        return;
+      }
       var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'LiannaX-EvoX-' + (withSkin ? 'Preview' : 'Makeup') + '-' + size + '.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'LiannaX-EvoX-' + kind + '-' + size + '.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      toast((withSkin ? 'Preview' : 'True alpha') + ' PNG saved · ' + size + ' × ' + size);
+      toast(kind === 'preview' ? 'Preview PNG saved · ' + size + ' × ' + size : 'True alpha PNG saved · ' + size + ' × ' + size);
+    }, 'image/png');
+  }
+
+  function detectDarkLandmark(image, bounds) {
+    var work = document.createElement('canvas');
+    work.width = BASE;
+    work.height = BASE;
+    var ctx = work.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, BASE, BASE);
+    var pixels = ctx.getImageData(0, 0, BASE, BASE).data;
+    var weightSum = 0, sumX = 0, sumY = 0, maxWeight = 0;
+    var samples = [];
+    for (var y = bounds.y0; y <= bounds.y1; y += 2) {
+      for (var x = bounds.x0; x <= bounds.x1; x += 2) {
+        var idx = (y * BASE + x) * 4;
+        var lum = pixels[idx] * 0.2126 + pixels[idx + 1] * 0.7152 + pixels[idx + 2] * 0.0722;
+        var bx1 = (y * BASE + Math.max(bounds.x0, x - 12)) * 4;
+        var bx2 = (y * BASE + Math.min(bounds.x1, x + 12)) * 4;
+        var by1 = (Math.max(bounds.y0, y - 10) * BASE + x) * 4;
+        var by2 = (Math.min(bounds.y1, y + 10) * BASE + x) * 4;
+        function pixelLum(p) { return pixels[p] * 0.2126 + pixels[p + 1] * 0.7152 + pixels[p + 2] * 0.0722; }
+        var local = (pixelLum(bx1) + pixelLum(bx2) + pixelLum(by1) + pixelLum(by2)) / 4;
+        var rowBias = 0.35 + 0.65 * Math.exp(-Math.pow((y - (bounds.y0 + bounds.y1) / 2) / 62, 2));
+        var weight = Math.max(0, local - lum - 2) * rowBias;
+        if (weight > 0) {
+          samples.push({ x: x, y: y, w: weight });
+          weightSum += weight;
+          sumX += x * weight;
+          sumY += y * weight;
+          maxWeight = Math.max(maxWeight, weight);
+        }
+      }
+    }
+    if (weightSum < 100) return null;
+    var cx = sumX / weightSum, cy = sumY / weightSum;
+    var xx = 0, yy = 0, xy = 0;
+    samples.forEach(function (point) {
+      xx += point.w * Math.pow(point.x - cx, 2);
+      yy += point.w * Math.pow(point.y - cy, 2);
+      xy += point.w * (point.x - cx) * (point.y - cy);
+    });
+    var centerY = 0, centerWeight = 0, edgeY = 0, edgeWeight = 0;
+    samples.forEach(function (point) {
+      var distance = Math.abs(point.x - cx);
+      if (distance < Math.sqrt(xx / weightSum) * 0.35) {
+        centerY += point.y * point.w;
+        centerWeight += point.w;
+      } else if (distance > Math.sqrt(xx / weightSum) * 0.65) {
+        edgeY += point.y * point.w;
+        edgeWeight += point.w;
+      }
+    });
+    return {
+      x: cx,
+      y: cy,
+      slope: xx ? xy / xx : 0,
+      height: Math.sqrt(yy / weightSum),
+      curve: centerWeight && edgeWeight ? clamp((centerY / centerWeight - edgeY / edgeWeight) * 0.5, -18, 18) : 0,
+      confidence: maxWeight
+    };
+  }
+
+  function detectLipLandmark(image) {
+    var work = document.createElement('canvas');
+    work.width = BASE;
+    work.height = BASE;
+    var ctx = work.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, BASE, BASE);
+    var pixels = ctx.getImageData(0, 0, BASE, BASE).data;
+    var weightSum = 0, sumX = 0, sumY = 0, maxWeight = 0;
+    var points = [];
+    for (var y = 700; y <= 840; y += 2) {
+      for (var x = 380; x <= 644; x += 2) {
+        var idx = (y * BASE + x) * 4;
+        var r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+        var red = Math.max(0, r - g - 4);
+        var chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        var weight = red * Math.max(0, chroma - 8);
+        if (weight > 0) {
+          points.push({ x: x, y: y, w: weight });
+          weightSum += weight;
+          sumX += x * weight;
+          sumY += y * weight;
+          maxWeight = Math.max(maxWeight, weight);
+        }
+      }
+    }
+    if (weightSum < 400) return null;
+    var cx = sumX / weightSum, cy = sumY / weightSum;
+    var minX = BASE, maxX = 0;
+    points.forEach(function (point) {
+      if (point.w >= maxWeight * 0.18) {
+        minX = Math.min(minX, point.x);
+        maxX = Math.max(maxX, point.x);
+      }
+    });
+    return { x: cx, y: cy, width: maxX - minX, confidence: maxWeight };
+  }
+
+  function autoFitSkin(image) {
+    try {
+      var left = detectDarkLandmark(image, { x0: 220, x1: 470, y0: 460, y1: 600 });
+      var right = detectDarkLandmark(image, { x0: 554, x1: 804, y0: 460, y1: 600 });
+      var mouth = detectLipLandmark(image);
+      if (left && right) {
+        var half = Math.abs(right.x - left.x) / 2;
+        state.eyeFit.spacing = clamp((half - 128) * 2, -70, 70);
+        state.eyeFit.x = clamp((left.x + right.x) / 2 - 512, -80, 80);
+        state.eyeFit.y = clamp((left.y + right.y) / 2 - 548, -70, 70);
+        state.eyeFit.tilt = clamp(Math.atan((left.slope + right.slope) / 2) * 180 / Math.PI, -18, 18);
+        state.eyeFit.lidHeight = clamp(left.height / 19 * 100, 72, 132);
+        state.eyeFit.curve = clamp((left.curve + right.curve) / 2, -18, 18);
+      }
+      if (mouth) {
+        state.lipFit.x = clamp(mouth.x - 512, -70, 70);
+        state.lipFit.y = clamp(mouth.y - 768, -70, 70);
+        state.lipFit.width = clamp(mouth.width / 212 * 100, 65, 145);
+      }
+      syncFitControls();
+      schedule();
+      toast('Auto-fit estimate applied' + (left && right && mouth ? '' : ' with fallback landmarks'));
+    } catch (error) {
+      toast('Auto-fit could not read this image; adjust the fit controls manually');
     }
   }
 
-  /* ---------------- swatches ---------------- */
-  var THUMB_CROP = { x: 140, y: 380, w: 744, h: 446 };
+  var EYE_FIELDS = [
+    { key: 'opacity', label: 'Opacity', min: 0, max: 100, step: 1, suffix: '%' },
+    { key: 'scale', label: 'Scale', min: 70, max: 140, step: 1, suffix: '%' },
+    { key: 'x', label: 'Horizontal offset', min: -100, max: 100, step: 1, suffix: ' px' },
+    { key: 'y', label: 'Vertical offset', min: -100, max: 100, step: 1, suffix: ' px' },
+    { key: 'spacing', label: 'Symmetrical eye spacing', min: -70, max: 70, step: 1, suffix: ' px' },
+    { key: 'tilt', label: 'Mirror eye tilt', min: -18, max: 18, step: 1, suffix: '°' },
+    { key: 'lidHeight', label: 'Lid height stretch', min: 72, max: 132, step: 1, suffix: '%' },
+    { key: 'curve', label: 'Detected crease curve', min: -18, max: 18, step: 1, suffix: ' px' },
+    { key: 'hue', label: 'Hue shift', min: -180, max: 180, step: 1, suffix: '°' }
+  ];
+  var LIP_FIELDS = [
+    { key: 'opacity', label: 'Opacity', min: 0, max: 100, step: 1, suffix: '%' },
+    { key: 'scale', label: 'Scale', min: 70, max: 140, step: 1, suffix: '%' },
+    { key: 'x', label: 'Horizontal offset', min: -100, max: 100, step: 1, suffix: ' px' },
+    { key: 'y', label: 'Vertical offset', min: -100, max: 100, step: 1, suffix: ' px' },
+    { key: 'width', label: 'Lip width', min: 65, max: 145, step: 1, suffix: '%' },
+    { key: 'hue', label: 'Hue shift', min: -180, max: 180, step: 1, suffix: '°' }
+  ];
 
-  function paintStyleThumb(canvas, style) {
-    var x = canvas.getContext('2d');
-    var w = canvas.width, h = canvas.height;
-    x.clearRect(0, 0, w, h);
-    var small = eyeLayer(style, 256);
-    var k = 256 / BASE;
-    x.drawImage(small, THUMB_CROP.x * k, THUMB_CROP.y * k, THUMB_CROP.w * k, THUMB_CROP.h * k, 0, 0, w, h);
-  }
-
-  function paintLipThumb(canvas, shade) {
-    var x = canvas.getContext('2d');
-    var w = canvas.width, h = canvas.height;
-    x.clearRect(0, 0, w, h);
-    if (!shade.c) {
-      x.strokeStyle = 'rgba(221,180,126,0.45)';
-      x.lineWidth = 2;
-      x.beginPath();
-      x.moveTo(w * 0.2, h * 0.56);
-      x.quadraticCurveTo(w * 0.5, h * 0.34, w * 0.8, h * 0.56);
-      x.quadraticCurveTo(w * 0.5, h * 0.78, w * 0.2, h * 0.56);
-      x.stroke();
-      return;
-    }
-    var g = x.createLinearGradient(0, h * 0.3, 0, h * 0.75);
-    g.addColorStop(0, shade.c);
-    g.addColorStop(1, 'rgba(0,0,0,0.35)');
-    x.beginPath();
-    x.moveTo(w * 0.16, h * 0.55);
-    x.bezierCurveTo(w * 0.32, h * 0.32, w * 0.42, h * 0.36, w * 0.5, h * 0.45);
-    x.bezierCurveTo(w * 0.58, h * 0.36, w * 0.68, h * 0.32, w * 0.84, h * 0.55);
-    x.bezierCurveTo(w * 0.68, h * 0.78, w * 0.58, h * 0.82, w * 0.5, h * 0.75);
-    x.bezierCurveTo(w * 0.42, h * 0.82, w * 0.32, h * 0.78, w * 0.16, h * 0.55);
-    x.closePath();
-    x.fillStyle = shade.c;
-    x.fill();
-    var hl = x.createRadialGradient(w * 0.42, h * 0.62, 1, w * 0.42, h * 0.62, w * 0.16);
-    hl.addColorStop(0, 'rgba(255,255,255,0.5)');
-    hl.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = hl;
-    x.fill();
-  }
-
-  function buildSwatches(el, items, activeIndex, kind) {
-    el.innerHTML = items.map(function (it, i) {
-      return '<button type="button" class="sw' + (i === activeIndex ? ' active' : '') + '" data-i="' + i + '">' +
-        '<span class="thumb checker"><canvas width="200" height="120"></canvas></span>' +
-        '<span class="sw-name">' + it.n + '</span></button>';
+  function buildFitControls(root, layer, fields) {
+    root.innerHTML = fields.map(function (field) {
+      return '<div class="fit-row"><div class="fit-top"><span>' + field.label + '</span><output class="fit-val" data-value="' + field.key + '"></output></div>' +
+        '<input type="range" min="' + field.min + '" max="' + field.max + '" step="' + field.step + '" data-fit-layer="' + layer + '" data-fit-key="' + field.key + '"></div>';
     }).join('');
-    $$('canvas', el).forEach(function (c, i) {
-      if (kind === 'eye') paintStyleThumb(c, items[i]);
-      else paintLipThumb(c, items[i]);
+  }
+
+  function syncFitControls() {
+    [{ root: $('#eyeFitControls'), state: state.eyeFit, fields: EYE_FIELDS }, { root: $('#lipFitControls'), state: state.lipFit, fields: LIP_FIELDS }].forEach(function (group) {
+      group.fields.forEach(function (field) {
+        var input = $('input[data-fit-key="' + field.key + '"]', group.root);
+        var output = $('output[data-value="' + field.key + '"]', group.root);
+        input.value = group.state[field.key];
+        output.textContent = group.state[field.key] + field.suffix;
+      });
     });
   }
 
-  var eyeStylesEl = $('#eyeStyles');
-  var lipShadesEl = $('#lipShades');
-  var eyeVarEl = $('#eyeVariations');
-  var lipFinishEl = $('#lipFinishes');
-
-  function buildAll() {
-    buildSwatches(eyeStylesEl, STYLES, state.eyeStyle, 'eye');
-    buildSwatches(lipShadesEl, LIP_SHADES, state.lipShade, 'lip');
+  function styleThumb(canvas, style) {
+    var ctx = canvas.getContext('2d');
+    var layer = eyeLayer(256, style);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(layer, 30, 92, 196, 74, 0, 0, canvas.width, canvas.height);
   }
 
-  eyeVarEl.innerHTML = Object.keys(VARIATIONS).map(function (name) {
-    return '<button type="button" class="btn" data-var="' + name + '">' + name + '</button>';
-  }).join('');
-
-  lipFinishEl.innerHTML = Object.keys(FINISHES).map(function (name) {
-    return '<button type="button" class="btn" data-finish="' + name + '">' + name + '</button>';
-  }).join('');
-
-  function syncSwatches() {
-    $$('.sw', eyeStylesEl).forEach(function (b) { b.classList.toggle('active', Number(b.dataset.i) === state.eyeStyle); });
-    $$('.sw', lipShadesEl).forEach(function (b) { b.classList.toggle('active', Number(b.dataset.i) === state.lipShade); });
-    $$('[data-var]', eyeVarEl).forEach(function (b) { b.classList.toggle('on', b.dataset.var === state.eyeVar); });
-    $$('[data-finish]', lipFinishEl).forEach(function (b) { b.classList.toggle('on', b.dataset.finish === state.lipFinish); });
+  function lipThumb(canvas, shade) {
+    var ctx = canvas.getContext('2d');
+    var old = state.lipShade;
+    state.lipShade = LIP_SHADES.indexOf(shade);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(lipLayer(256), 0, 0, canvas.width, canvas.height);
+    state.lipShade = old;
   }
 
-  eyeStylesEl.addEventListener('click', function (e) {
-    var b = e.target.closest('.sw');
-    if (!b) return;
-    state.eyeStyle = Number(b.dataset.i);
-    syncSwatches();
-    schedule();
-  });
+  function buildStyleUI() {
+    $('#eyeStyles').innerHTML = EYE_STYLES.map(function (style, i) {
+      return '<button type="button" class="sw' + (i === state.eyeStyle ? ' active' : '') + '" data-eye-style="' + i + '">' +
+        '<span class="thumb checker"><canvas width="200" height="120"></canvas></span><span class="sw-name">' + style.n + '</span></button>';
+    }).join('');
+    $$('#eyeStyles canvas').forEach(function (canvas, i) { styleThumb(canvas, EYE_STYLES[i]); });
 
-  lipShadesEl.addEventListener('click', function (e) {
-    var b = e.target.closest('.sw');
-    if (!b) return;
-    state.lipShade = Number(b.dataset.i);
-    syncSwatches();
-    schedule();
-  });
+    $('#lipShades').innerHTML = LIP_SHADES.map(function (shade, i) {
+      return '<button type="button" class="sw' + (i === state.lipShade ? ' active' : '') + '" data-lip-shade="' + i + '">' +
+        '<span class="thumb checker"><canvas width="200" height="120"></canvas></span><span class="sw-name">' + shade.n + '</span></button>';
+    }).join('');
+    $$('#lipShades canvas').forEach(function (canvas, i) { lipThumb(canvas, LIP_SHADES[i]); });
+  }
 
-  eyeVarEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-var]');
-    if (!b) return;
-    state.eyeVar = b.dataset.var;
-    syncSwatches();
-    schedule();
-  });
+  function buildPalettes() {
+    $('#eyePalettes').innerHTML = PALETTES.map(function (palette, i) {
+      return '<button type="button" class="btn' + (i === state.palette ? ' on' : '') + '" data-palette="' + i + '" title="' + palette.n + '">' +
+        '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;background:' + palette.c + ';margin-right:5px"></span>' + palette.n + '</button>';
+    }).join('');
+  }
 
-  lipFinishEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-finish]');
-    if (!b) return;
-    state.lipFinish = b.dataset.finish;
-    syncSwatches();
-    schedule();
-  });
+  function syncToggles() {
+    $('#skinToggle').textContent = state.skinOn ? 'Skin On' : 'Skin Off';
+    $('#skinToggle').classList.toggle('on', state.skinOn);
+    $('#eyeToggle').textContent = state.eyeOn ? 'Makeup On' : 'Makeup Off';
+    $('#eyeToggle').classList.toggle('on', state.eyeOn);
+    $('#lipToggle').textContent = state.lipOn ? 'Makeup On' : 'Makeup Off';
+    $('#lipToggle').classList.toggle('on', state.lipOn);
+  }
 
-  /* ---------------- steps ---------------- */
+  function syncRes() {
+    $$('#resBtns .btn').forEach(function (button) { button.classList.toggle('on', Number(button.dataset.res) === state.res); });
+    $('#exportLabel').textContent = 'Export: ' + state.res + ' × ' + state.res + ' PNG';
+  }
+
   function syncStep() {
-    $$('.step').forEach(function (b) { b.classList.toggle('active', b.dataset.step === state.step); });
-    $$('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== state.step; });
+    $$('.step').forEach(function (button) { button.classList.toggle('active', button.dataset.step === state.step); });
+    $$('[data-panel]').forEach(function (panel) { panel.hidden = panel.dataset.panel !== state.step; });
     $('#fitCard').hidden = state.step === 'export';
   }
 
-  $$('.step').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.step = btn.dataset.step;
+  buildStyleUI();
+  buildPalettes();
+  buildFitControls($('#eyeFitControls'), 'eye', EYE_FIELDS);
+  buildFitControls($('#lipFitControls'), 'lip', LIP_FIELDS);
+  syncFitControls();
+  syncToggles();
+  syncRes();
+  syncStep();
+
+  $('#eyeStyles').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-eye-style]');
+    if (!button) return;
+    state.eyeStyle = Number(button.dataset.eyeStyle);
+    $$('#eyeStyles .sw').forEach(function (swatch, i) { swatch.classList.toggle('active', i === state.eyeStyle); });
+    schedule();
+  });
+  $('#eyePalettes').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-palette]');
+    if (!button) return;
+    state.palette = Number(button.dataset.palette);
+    buildPalettes();
+    buildStyleUI();
+    schedule();
+  });
+  $('#lipShades').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-lip-shade]');
+    if (!button) return;
+    state.lipShade = Number(button.dataset.lipShade);
+    buildStyleUI();
+    schedule();
+  });
+  $('#lipFinishes').innerHTML = LIP_FINISHES.map(function (finish) {
+    return '<button type="button" class="btn' + (finish === state.lipFinish ? ' on' : '') + '" data-finish="' + finish + '">' + finish + '</button>';
+  }).join('');
+  $('#lipFinishes').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-finish]');
+    if (!button) return;
+    state.lipFinish = button.dataset.finish;
+    $$('[data-finish]').forEach(function (item) { item.classList.toggle('on', item === button); });
+    buildStyleUI();
+    schedule();
+  });
+
+  $('#eyeFitControls').addEventListener('input', handleFitInput);
+  $('#lipFitControls').addEventListener('input', handleFitInput);
+  function handleFitInput(event) {
+    var input = event.target.closest('[data-fit-layer]');
+    if (!input) return;
+    var target = input.dataset.fitLayer === 'eye' ? state.eyeFit : state.lipFit;
+    target[input.dataset.fitKey] = Number(input.value);
+    syncFitControls();
+    schedule();
+  }
+
+  $('#randomizeLook').addEventListener('click', function () {
+    state.eyeStyle = Math.floor(Math.random() * EYE_STYLES.length);
+    state.palette = Math.floor(Math.random() * PALETTES.length);
+    state.lipShade = Math.floor(Math.random() * LIP_SHADES.length);
+    state.lipFinish = LIP_FINISHES[Math.floor(Math.random() * LIP_FINISHES.length)];
+    $('#lipFinishes').querySelectorAll('[data-finish]').forEach(function (button) {
+      button.classList.toggle('on', button.dataset.finish === state.lipFinish);
+    });
+    buildPalettes();
+    buildStyleUI();
+    schedule();
+    toast('New procedural look generated');
+  });
+
+  $$('.step').forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.step = button.dataset.step;
       syncStep();
     });
   });
-
-  /* ---------------- toggles ---------------- */
-  var skinToggle = $('#skinToggle');
-  var eyeToggle = $('#eyeToggle');
-  var lipToggle = $('#lipToggle');
-
-  function syncToggles() {
-    skinToggle.textContent = state.skinOn ? 'Skin On' : 'Skin Off';
-    skinToggle.classList.toggle('on', state.skinOn);
-    eyeToggle.textContent = state.eyeOn ? 'Makeup On' : 'Makeup Off';
-    eyeToggle.classList.toggle('on', state.eyeOn);
-    lipToggle.textContent = state.lipOn ? 'Makeup On' : 'Makeup Off';
-    lipToggle.classList.toggle('on', state.lipOn);
-  }
-
-  skinToggle.addEventListener('click', function () {
+  $('#skinToggle').addEventListener('click', function () {
     state.skinOn = !state.skinOn;
     syncToggles();
     schedule();
   });
-
-  eyeToggle.addEventListener('click', function () {
+  $('#eyeToggle').addEventListener('click', function () {
     state.eyeOn = !state.eyeOn;
     syncToggles();
     schedule();
   });
-
-  lipToggle.addEventListener('click', function () {
+  $('#lipToggle').addEventListener('click', function () {
     state.lipOn = !state.lipOn;
     syncToggles();
     schedule();
   });
 
-  /* ---------------- skin upload ---------------- */
   var skinFile = $('#skinFile');
   $('#loadSkinBtn').addEventListener('click', function () { skinFile.click(); });
   skinFile.addEventListener('change', function () {
@@ -1358,105 +1125,85 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        state.customSkin = img;
+      var image = new Image();
+      image.onload = function () {
+        state.customSkin = image;
         state.skinOn = true;
-        lipMask = null;
+        autoFitSkin(image);
         syncToggles();
         schedule();
-        toast('Skin UV loaded');
+        toast('Skin UV loaded; auto-fit analyzed');
       };
-      img.onerror = function () { toast('That file is not an image'); };
-      img.src = reader.result;
+      image.onerror = function () { toast('That file is not a readable image'); };
+      image.src = reader.result;
     };
+    reader.onerror = function () { toast('Could not read that skin file'); };
     reader.readAsDataURL(file);
     skinFile.value = '';
   });
   $('#builtInBtn').addEventListener('click', function () {
     state.customSkin = null;
     state.skinOn = true;
-    lipMask = null;
+    autoFitSkin(builtInSkin);
     syncToggles();
     schedule();
-    toast('EvoX UV restored');
   });
-
-  /* ---------------- fit sliders ---------------- */
-  var FIT = [
-    { id: 'rOpacity', key: 'opacity', label: 'vOpacity', suffix: '%' },
-    { id: 'rScale', key: 'scale', label: 'vScale', suffix: '%' },
-    { id: 'rX', key: 'x', label: 'vX', suffix: ' px' },
-    { id: 'rY', key: 'y', label: 'vY', suffix: ' px' },
-    { id: 'rHue', key: 'hue', label: 'vHue', suffix: '°' }
-  ];
-
-  function syncFit() {
-    FIT.forEach(function (f) {
-      document.getElementById(f.id).value = state.fit[f.key];
-      document.getElementById(f.label).textContent = state.fit[f.key] + f.suffix;
-    });
-  }
-
-  FIT.forEach(function (f) {
-    document.getElementById(f.id).addEventListener('input', function (e) {
-      state.fit[f.key] = Number(e.target.value);
-      document.getElementById(f.label).textContent = state.fit[f.key] + f.suffix;
-      schedule();
-    });
-  });
+  $('#autoFitBtn').addEventListener('click', function () { autoFitSkin(getSkinImage()); });
 
   $('#resetFit').addEventListener('click', function () {
-    state.fit = { opacity: 100, scale: 100, x: 0, y: 0, hue: 0 };
-    syncFit();
+    state.eyeFit = { opacity: 100, scale: 100, x: 0, y: 0, spacing: 0, tilt: 0, lidHeight: 100, curve: 0, hue: 0 };
+    state.lipFit = { opacity: 100, scale: 100, x: 0, y: 0, width: 100, hue: 0 };
+    syncFitControls();
     schedule();
-    toast('Layer fit reset');
+    toast('Eye and lip fit reset');
   });
 
-  /* ---------------- zoom & pan ---------------- */
   function applyTransform() {
     inner.style.transform = 'translate(' + state.panX + 'px,' + state.panY + 'px) scale(' + state.zoom + ')';
     $('#zoomLabel').textContent = 'Zoom: ' + Math.round(state.zoom * 100) + '%';
   }
-  function setZoom(z) { state.zoom = clamp(z, 0.25, 3); applyTransform(); }
-
+  function setZoom(value) {
+    state.zoom = clamp(value, 0.25, 3);
+    applyTransform();
+  }
   $('#zoomIn').addEventListener('click', function () { setZoom(state.zoom + 0.15); });
   $('#zoomOut').addEventListener('click', function () { setZoom(state.zoom - 0.15); });
   $('#resetView').addEventListener('click', function () {
-    state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform();
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    applyTransform();
   });
 
   var dragging = false, startX = 0, startY = 0, panX0 = 0, panY0 = 0;
-
-  frame.addEventListener('pointerdown', function (e) {
-    if (e.button !== 0) return;
+  frame.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0) return;
     dragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
+    startX = event.clientX;
+    startY = event.clientY;
     panX0 = state.panX;
     panY0 = state.panY;
     frame.classList.add('grabbing');
-    if (frame.setPointerCapture) frame.setPointerCapture(e.pointerId);
+    if (frame.setPointerCapture) frame.setPointerCapture(event.pointerId);
   });
-  window.addEventListener('pointermove', function (e) {
+  window.addEventListener('pointermove', function (event) {
     if (!dragging) return;
-    state.panX = panX0 + (e.clientX - startX);
-    state.panY = panY0 + (e.clientY - startY);
+    state.panX = panX0 + event.clientX - startX;
+    state.panY = panY0 + event.clientY - startY;
     applyTransform();
   });
   window.addEventListener('pointerup', function () {
     dragging = false;
     frame.classList.remove('grabbing');
   });
-  frame.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    setZoom(state.zoom + (e.deltaY < 0 ? 0.08 : -0.08));
+  frame.addEventListener('wheel', function (event) {
+    event.preventDefault();
+    setZoom(state.zoom + (event.deltaY < 0 ? 0.08 : -0.08));
   }, { passive: false });
 
-  /* ---------------- hold to view base skin ---------------- */
   var holdBtn = $('#holdSkin');
-  function holdOn(e) {
-    if (e) e.preventDefault();
+  function holdOn(event) {
+    if (event) event.preventDefault();
     state.hold = true;
     holdBtn.classList.add('active');
     schedule();
@@ -1471,43 +1218,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171
   holdBtn.addEventListener('pointerup', holdOff);
   holdBtn.addEventListener('pointerleave', holdOff);
   holdBtn.addEventListener('pointercancel', holdOff);
-  holdBtn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') holdOn(e); });
+  holdBtn.addEventListener('keydown', function (event) {
+    if (event.key === ' ' || event.key === 'Enter') holdOn(event);
+  });
   holdBtn.addEventListener('keyup', holdOff);
 
-  /* ---------------- export panel ---------------- */
-  function syncRes() {
-    $$('#resBtns .btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.res) === state.res); });
-    $('#exportLabel').textContent = 'Export: ' + state.res + ' × ' + state.res + ' True Alpha';
-  }
-  $('#resBtns').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-res]');
-    if (!b) return;
-    state.res = Number(b.dataset.res);
+  $('#resBtns').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-res]');
+    if (!button) return;
+    state.res = Number(button.dataset.res);
     syncRes();
   });
-  $('#exportAlpha').addEventListener('click', function () { exportPNG(false); });
-  $('#exportPreview').addEventListener('click', function () { exportPNG(true); });
+  $('#exportEyes').addEventListener('click', function () { exportPNG('eyes'); });
+  $('#exportLips').addEventListener('click', function () { exportPNG('lips'); });
+  $('#exportCombined').addEventListener('click', function () { exportPNG('combined'); });
+  $('#exportPreview').addEventListener('click', function () { exportPNG('preview'); });
 
-  /* ---------------- boot ---------------- */
-  syncToggles();
-  syncFit();
-  syncRes();
-  syncStep();
   applyTransform();
-  syncSwatches();
-
-  Promise.all(Object.keys(SRC).map(function (k) {
-    return loadImg(SRC[k]).then(function (img) { IMG[k] = img; });
-  })).then(function () {
-    ready = true;
-    buildAll();
-    syncSwatches();
-    paint(vctx, BASE, { withSkin: true });
-  }).catch(function () {
-    ready = false;
-    toast('The makeup images could not load — check your connection');
-  });
+  autoFitSkin(builtInSkin);
+  paint(vctx, BASE);
 })();
+
 </script>
 </body>
 </html>
