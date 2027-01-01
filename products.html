@@ -568,6 +568,7 @@
 <nav class="main-menu">
 <a href="/">Home</a>
 <a href="products.html">Products</a>
+<a href="secondlife-resources.html">Second Life Resources</a>
 <a href="contact.html">Contact</a>
 <a href="faq.html">FAQ</a>
 <a href="policy.html">Policy</a>
@@ -937,7 +938,9 @@ ShopLiannaX sells digital downloads rather than physical goods. Check the Licens
       const response = await fetch(WORKER_URL + "/catalog", { method: "GET", cache: "no-store" });
       if (!response.ok) throw new Error("Catalog request failed (" + response.status + ").");
       const data = await response.json();
-      const allProducts = Array.isArray(data.products) ? data.products : [];
+      const allProducts = Array.isArray(data.products)
+        ? data.products.filter(product => (product.category || "Products") === "Products")
+        : [];
       const totalPages = Math.max(1, Math.ceil(allProducts.length / PAGE_SIZE));
       const requestedPage = Math.max(1, parseInt(new URLSearchParams(location.search).get("page") || "1", 10) || 1);
       const currentPage = Math.min(requestedPage, totalPages);

@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Second Life Resources | ShopLiannaX</title>
+<style>
+    /* CSS Variables */
+    :root {
+        --primary-color: #ff0077;
+        --secondary-color: #ff3399;
+        --dark-background: #0b0b0b;
+        --card-background: #151515;
+        --border-color: #252525;
+        --text-color-primary: #b8a79d;
+        --text-color-secondary: #b8a79d;
+        --text-color-muted: #b8a79d;
+        --text-color-highlight: #b8a79d;
+        --font-family: Arial, sans-serif;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: var(--font-family);
+    }
+
+    html,
+    body {
+        background: var(--dark-background);
+        color: var(--text-color-primary);
+        overflow-x: hidden;
+    }
+
+    body {
+        min-height: 100vh;
+    }
+
+  /* HERO BANNER */
+.hero-banner{
+    position:relative;
+    width:100%;
+    height:auto;
+    overflow:hidden;
+}
+
+.hero-banner img{
+    width:100%;
+    height:auto;
+    display:block;
+}
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 64px;
+        margin-bottom: 18px;
+        text-shadow: 0 0 25px rgba(0, 0, 0, .6);
+    }
+
+    .hero-content p {
+        font-size: 20px;
+        max-width: 700px;
+        color: var(--text-color-secondary);
+        line-height: 1.6;
+    }
+
+    /* HERO TEXT SECTION */
+    .hero-text-section {
+        max-width: 1160px;
+        margin: 0 auto;
+        text-align: left;
+        padding: 30px 30px 12px;
+        background: var(--dark-background);
+    }
+
+    .hero-text-section h1 {
+        font-size: 46px;
+        margin: 0 0 14px;
+        color: #d6b8a6;
+        font-weight: 500;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+
+    .hero-text-section p {
+        font-size: 19px;
+        max-width: 100%;
+        margin: 10px 0;
+        color: var(--text-color-muted);
+        line-height: 1.65;
+        text-align: left;
+    }
+
+    .full-perm-notice {
+        margin: 22px 0 26px;
+        padding: 20px 24px;
+        border-left: 3px solid #d8b991;
+        background: rgba(216, 185, 145, .055);
+        border-radius: 0 12px 12px 0;
+    }
+
+    .full-perm-notice h2 {
+        margin: 0 0 12px;
+        color: #e0c29f;
+        font-size: 25px;
+        line-height: 1.35;
+        font-weight: 600;
+        letter-spacing: .35px;
+    }
+
+    .full-perm-notice p {
+        margin: 9px 0;
+        font-size: 19px;
+        line-height: 1.65;
+    }
+
+    .full-perm-notice a,
+    .full-perm-notice a:link,
+    .full-perm-notice a:visited {
+        color: #d8b991;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        font-weight: 700;
+    }
+
+    .full-perm-notice a:hover,
+    .full-perm-notice a:focus-visible {
+        color: #f0d9b5;
+    }
+
+    @media (max-width: 700px) {
+        .hero-text-section { padding: 24px 20px 12px; }
+        .hero-text-section p,
+        .full-perm-notice p { font-size: 18px; }
+        .full-perm-notice { padding: 17px 18px; }
+        .full-perm-notice h2 { font-size: 22px; }
+    }
+
+    /* PRODUCTS */
+    .products {
+        width: 100%;
+        max-width: 1500px;
+        margin: auto;
+        padding: 28px 35px 70px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 35px;
+    }
+
+    .card {
+        background: var(--card-background);
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: .35s;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 40px rgba(255, 0, 119, .18);
+    }
+
+    /* Image Gallery within Card */
+    .card-gallery {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer; /* Indicates it's clickable */
+        display: flex;
+        justify-content: center; /* Center content horizontally */
+        align-items: center; /* Center content vertically */
+        width: 100%;
+        height: 420px;
+        background-color: var(--card-background); /* Fallback background */
+    }
+    /* Gallery blends directly into the card background; no separate bottom strip. */
+
+    .card-gallery-images {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+        width: 100%;
+        height: 100%;
+        position: relative;
+    }
+
+    .card-gallery-image-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .card-gallery img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+        border-radius: inherit;
+    }
+
+    .card-gallery img.loaded {
+        opacity: 1;
+    }
+
+    .card-gallery-nav {
+        position: absolute;
+        top: 50%;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+        z-index: 10;
+        pointer-events: none;
+    }
+
+    .card-gallery-nav button {
+        background: rgba(0, 0, 0, .6);
+        color: var(--text-color-primary);
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        border-radius: 50%;
+        margin: 0 15px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        transition: background 0.3s ease;
+    }
+
+    .card-gallery-nav button:hover {
+        background: var(--primary-color);
+    }
+
+    .zoom-label {
+        position: absolute;
+        bottom: 15px;
+        right: 15px;
+        background: #000000;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        backdrop-filter: blur(5px);
+        z-index: 5;
+        opacity: 1; /* Initially hidden */
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    /* Show zoom label when an image is displayed */
+    .card-gallery-image-wrapper:not([style*="display: none"]) .zoom-label {
+        opacity: 1;
+    }
+
+    .card-content {
+        padding: 24px;
+        flex-grow: 1;
+    }
+
+    .card-content h2 {
+        font-size: 26px;
+        color: #d6b8a6;
+        margin: 0 0 12px 0; /* Added margin reset for clarity */
+    }
+
+    .description a,
+    .description a:link,
+    .description a:visited {
+        color: #d8b991;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color .2s ease;
+    }
+
+    .description a:hover,
+    .description a:focus-visible,
+    .description a:active {
+        color: #f0d9b5;
+    }
+
+    .description {
+        font-weight: 400;
+        font-size: 19px;
+        color: var(--text-color-muted);
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    .price {
+        color: var(--primary-color);
+        font-size: 30px;
+        font-weight: bold;
+        margin-bottom: 22px;
+    }
+
+    .buy-btn {
+        display: inline-block;
+        background: #302720;
+        color: #e2c9b3;
+        text-decoration: none;
+        padding: 14px 24px;
+        border: 1px solid #76583f;
+        box-shadow: 0 3px 12px rgba(176, 119, 76, .16), inset 0 1px 0 rgba(255, 226, 197, .10);
+        border-radius: 14px;
+        font-weight: bold;
+        transition: .3s;
+        font-size: 16px;
+        margin-top: auto;
+        cursor: pointer;
+    }
+
+    .buy-btn:hover {
+        background: #3a2e25;
+        color: #f0d9c2;
+        border-color: #987354;
+        box-shadow: 0 5px 16px rgba(176, 119, 76, .23), inset 0 1px 0 rgba(255, 226, 197, .14);
+        transform: translateY(-2px);
+    }
+
+    /* IMAGE POPUP */
+    .image-popup {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .88);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999999;
+        backdrop-filter: blur(8px);
+    }
+
+    .image-popup img {
+        width: 90%;
+        max-width: 1400px;
+        max-height: 90vh;
+        object-fit: contain;
+        border-radius: 18px;
+        box-shadow: 0 0 50px rgba(255, 255, 255, .08);
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+    }
+
+    .image-popup img.loaded {
+        opacity: 1;
+    }
+
+    .close-image {
+        position: absolute;
+        top: 20px;
+        right: 25px;
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 50%;
+        background: var(--primary-color);
+        color: var(--text-color-primary);
+        font-size: 30px;
+        cursor: pointer;
+        z-index: 1000000;
+        transition: background 0.3s ease;
+    }
+
+    .close-image:hover {
+        background: var(--secondary-color);
+    }
+
+    /* CHECKOUT POPUP */
+    .checkout-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999999;
+    }
+
+    .checkout-popup {
+        position: relative;
+        width: 92%;
+        max-width: 1000px;
+        height: 92vh;
+        background: #111;
+        border: 1px solid var(--primary-color);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 0 45px rgba(255, 0, 119, .35);
+    }
+
+    .checkout-popup iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: white;
+    }
+
+    .close-popup {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: var(--primary-color);
+        color: var(--text-color-primary);
+        font-size: 24px;
+        cursor: pointer;
+        z-index: 10;
+        transition: background 0.3s ease;
+    }
+
+    .close-popup:hover {
+        background: var(--secondary-color);
+    }
+
+    /* MENU */
+    .main-menu {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 15px;
+        background: #111;
+        border-top: 1px solid #1d1d1d;
+        border-bottom: 1px solid #1d1d1d;
+        flex-wrap: wrap;
+    }
+
+    .main-menu a {
+        color: var(--text-color-primary);
+        text-decoration: none;
+        padding: 12px 22px;
+        border-radius: 14px;
+        background: #171717;
+        border: 1px solid var(--border-color);
+        transition: .3s;
+        font-weight: bold;
+    }
+
+    .main-menu a:hover {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    /* PAGINATION */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin: 10px 0 60px;
+    }
+
+    .pagination a {
+        padding: 14px 20px;
+        background: #24201e;
+        color: #b8a79d;
+        text-decoration: none;
+        border-radius: 14px;
+        transition: .3s;
+        font-weight: bold;
+        border: 1px solid #40332d;
+    }
+
+    .pagination a:hover,
+    .pagination .active {
+        background: #2b2521;
+        color: #b8a79d;
+        border-color: #574438;
+        transform: translateY(-2px);
+    }
+
+    footer {
+        text-align: center;
+        padding: 40px 20px;
+        color: #777;
+        border-top: 1px solid #1e1e1e;
+    }
+
+    /* MOBILE */
+    @media(max-width: 900px) {
+        .hero-text-section h1 { font-size: 38px; }
+        .hero-text-section p, .description { font-size: 18px; }
+
+        .products {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-banner {
+            height: 420px;
+        }
+
+        .hero-content h1 {
+            font-size: 42px;
+        }
+
+        .hero-content p {
+            font-size: 17px;
+        }
+
+        .products {
+            padding: 40px 18px;
+        }
+
+        .card-gallery {
+            height: 300px;
+        }
+
+        .card-gallery-nav button {
+            padding: 8px;
+            font-size: 16px;
+            width: 35px;
+            height: 35px;
+            margin: 0 10px;
+        }
+    }
+
+    .card-gallery-image-wrapper.placeholder-visible {
+        background: linear-gradient(135deg, #191919, #101010);
+    }
+    .card-gallery-image-wrapper.placeholder-visible::after {
+        content: "PRODUCT IMAGE — ADD LATER";
+        color: #ff8bc4;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-align: center;
+        border: 1px dashed rgba(255, 0, 119, .55);
+        border-radius: 14px;
+        padding: 18px 22px;
+        background: rgba(255, 0, 119, .04);
+    }
+
+</style>
+<meta name="description" content="Browse Second Life Resources from ShopLiannaX, including skin templates and creator assets."/><meta content="index,follow" name="robots"/><link href="https://shopliannax.com/secondlife-resources.html" rel="canonical"/></head>
+<body>
+<!-- HERO BANNER -->
+<div class="hero-banner">
+<img alt="ShopLiannaX digital assets and premium texture packs" fetchpriority="high" loading="eager" src="shopliannax-digital-creator-resources-banner.jpg"/>
+</div>
+<!-- MENU -->
+<nav class="main-menu">
+<a href="/">Home</a>
+<a href="products.html">Products</a>
+<a href="secondlife-resources.html">Second Life Resources</a>
+<a href="contact.html">Contact</a>
+<a href="faq.html">FAQ</a>
+<a href="policy.html">Policy</a>
+<a href="license.html">License</a>
+</nav>
+<!-- HERO TEXT -->
+<section class="hero-text-section">
+<h1>Second Life Resources</h1>
+<div class="full-perm-notice">
+    <h2>BUILD YOUR OWN FULL PERM STORE WITH SHOPLIANNAX!</h2>
+    <p>All ShopLiannaX products created for Second Life and OpenSim come with Full Permission resale rights under the ShopLiannaX License Agreement.</p>
+    <p>Resell your creations exclusively within Second Life and OpenSim. External website and online store resale is not permitted.</p>
+    <p><a href="https://shopliannax.com/license.html" target="_blank" rel="noopener noreferrer">READ THE SHOPLIANNAX LICENSE AGREEMENT</a></p>
+</div>
+<p>
+            Browse digital products created for Second Life creators, including skin templates and other creator resources.
+        </p>
+<p>
+Use the preview images and individual product descriptions to compare Second Life resources. Every listing includes a product name, short summary, price and a More Info page with further product details. Review the individual page for file formats and intended use before checkout.
+</p>
+<p>
+ShopLiannaX sells digital downloads rather than physical goods. Check the License page for the usage rights that apply to your purchase, including the terms for Second Life and OpenSim assets. If a product detail is unclear, contact the store before ordering.
+</p>
+</section>
+<!-- PRODUCTS -->
+<section class="products" id="productGrid" aria-live="polite"></section>
+
+<!-- DYNAMIC PAGINATION -->
+<nav class="pagination" id="productPagination" aria-label="Second Life Resources pages"></nav>
+<!-- IMAGE POPUP -->
+<div class="image-popup" id="imagePopup">
+<button class="close-image" onclick="closeImage()">×</button>
+<img alt="" id="popupImage" loading="lazy" src=""/>
+</div>
+<!-- PAYPAL CHECKOUT POPUP -->
+<div class="checkout-overlay" id="checkoutOverlay">
+<div class="checkout-popup">
+<button class="close-popup" onclick="closeCheckout()">×</button>
+<iframe id="checkoutFrame" src="" title="Checkout Frame"></iframe>
+</div>
+</div>
+<footer>
+        © 2026 ShopLiannaX - All Rights Reserved
+    </footer>
+<script>
+        function openCheckout(url) {
+            document.getElementById('checkoutOverlay').style.display = 'flex';
+            document.getElementById('checkoutFrame').src = url;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutOverlay').style.display = 'none';
+            document.getElementById('checkoutFrame').src = ''; /* Clear src */
+            document.body.style.overflow = 'auto';
+        }
+
+        function openImage(src, altText) {
+            const popupImage = document.getElementById('popupImage');
+            popupImage.src = src;
+            popupImage.alt = altText;
+            popupImage.classList.remove('loaded'); /* Reset for fade-in */
+            document.getElementById('imagePopup').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+
+            popupImage.onload = () => {
+                popupImage.classList.add('loaded');
+            };
+            if (popupImage.complete) {
+                 popupImage.classList.add('loaded');
+            }
+        }
+
+        function closeImage() {
+            document.getElementById('imagePopup').style.display = 'none';
+            document.getElementById('popupImage').src = ''; /* Clear src */
+            document.getElementById('popupImage').alt = ''; /* Clear alt text */
+            document.body.style.overflow = 'auto';
+        }
+
+        window.addEventListener('click', function (e) {
+            const overlay = document.getElementById('checkoutOverlay');
+            const imagePopup = document.getElementById('imagePopup');
+
+            if (e.target === overlay) {
+                closeCheckout();
+            }
+
+            if (e.target === imagePopup) {
+                closeImage();
+            }
+        });
+
+        /* Function to handle image switching and apply zoom listener */
+        function updateGalleryImage(wrapperElement, imgElement) {
+            const img = imgElement;
+            img.style.opacity = '0'; /* Start hidden for fade effect */
+
+            /* Set the onclick handler directly on the image */
+            img.onclick = () => openImage(img.src, img.alt);
+
+            img.onload = () => {
+                img.classList.add('loaded');
+                img.style.opacity = '1'; /* Make visible after loaded */
+            };
+            if (img.complete) { /* For cached images */
+                img.classList.add('loaded');
+                img.style.opacity = '1';
+            }
+        }
+
+        function changeImage(direction, galleryId) {
+            const gallery = document.getElementById(galleryId);
+            const imagesContainer = gallery.querySelector('.card-gallery-images');
+            const imageWrappers = Array.from(imagesContainer.querySelectorAll('.card-gallery-image-wrapper'));
+
+            let currentIndex = -1;
+            for (let i = 0; i < imageWrappers.length; i++) {
+                if (imageWrappers[i].style.display === 'block') {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            if (currentIndex === -1) currentIndex = 0; /* Default to first image if none active */
+
+            let newIndex = currentIndex + direction;
+
+            if (newIndex < 0) {
+                newIndex = imageWrappers.length - 1;
+            } else if (newIndex >= imageWrappers.length) {
+                newIndex = 0;
+            }
+
+            imageWrappers.forEach((wrapper, index) => {
+                if (index === newIndex) {
+                    wrapper.style.display = 'block';
+                    const img = wrapper.querySelector('img');
+                    if (img) {
+                        updateGalleryImage(wrapper, img); /* Apply updates and listener */
+                    }
+                } else {
+                    wrapper.style.display = 'none';
+                }
+            });
+        }
+
+        /* Initialize the gallery display and set up onclick for first image */
+        document.addEventListener('DOMContentLoaded', () => {
+            const galleries = document.querySelectorAll('.card-gallery');
+            galleries.forEach(gallery => {
+                const imageWrappers = gallery.querySelectorAll('.card-gallery-image-wrapper');
+                imageWrappers.forEach((wrapper, index) => {
+                    if (index === 0) {
+                        wrapper.style.display = 'block';
+                        const img = wrapper.querySelector('img');
+                        if (img) {
+                            updateGalleryImage(wrapper, img); /* Initialize for the first image */
+                        }
+                    } else {
+                        wrapper.style.display = 'none';
+                    }
+                });
+            });
+
+            /* Ensure popup image is handled */
+            const popupImage = document.getElementById('popupImage');
+            if (popupImage && popupImage.src) {
+                popupImage.onload = () => {
+                    popupImage.classList.add('loaded');
+                };
+                if (popupImage.complete) {
+                    popupImage.classList.add('loaded');
+                }
+            }
+        });
+    </script>
+
+<script>
+(function () {
+  "use strict";
+  const WORKER_URL = "https://plata-shopliannax.slleek-estetique.workers.dev";
+  const PAGE_SIZE = 10;
+  const grid = document.getElementById("productGrid");
+  const pagination = document.getElementById("productPagination");
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+  }
+
+  function imageUrl(value) {
+    const image = String(value || "");
+    if (/^https?:\/\//i.test(image)) return image;
+    if (image.startsWith("product-images/")) {
+      return WORKER_URL + "/asset?key=" + encodeURIComponent(image);
+    }
+    return image;
+  }
+
+  function appendRichDescription(container, value) {
+    const source = String(value || "").replace(/\r\n?/g, "\n").trim();
+    if (!source) return;
+    const lines = source.split("\n");
+    let paragraph = [];
+    let list = null;
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      const p = document.createElement("p");
+      appendDescriptionWithLinks(p, paragraph.join(" "));
+      container.appendChild(p);
+      paragraph = [];
+    };
+    const closeList = () => {
+      if (list) { container.appendChild(list); list = null; }
+    };
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) { flushParagraph(); closeList(); continue; }
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        flushParagraph(); closeList();
+        const h = document.createElement(heading[1].length === 1 ? "h2" : "h3");
+        appendDescriptionWithLinks(h, heading[2]);
+        container.appendChild(h);
+        continue;
+      }
+      const item = line.match(/^[-*]\s+(.+)$/);
+      if (item) {
+        flushParagraph();
+        if (!list) list = document.createElement("ul");
+        const li = document.createElement("li");
+        appendDescriptionWithLinks(li, item[1]);
+        list.appendChild(li);
+        continue;
+      }
+      closeList();
+      paragraph.push(line);
+    }
+    flushParagraph();
+    closeList();
+  }
+
+  function appendDescriptionWithLinks(container, value) {
+    const text = String(value || "");
+    const pattern = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<]+)/gi;
+    let lastIndex = 0;
+    for (const match of text.matchAll(pattern)) {
+      if (match.index > lastIndex) container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      const isMarkdown = Boolean(match[1] && match[2]);
+      const rawUrl = isMarkdown ? match[2] : match[3];
+      const cleanUrl = isMarkdown ? rawUrl : rawUrl.replace(/[),.!?]+$/, "");
+      const trailing = isMarkdown ? "" : rawUrl.slice(cleanUrl.length);
+      let parsed;
+      try { parsed = new URL(cleanUrl); } catch (_) { parsed = null; }
+      if (parsed && (parsed.protocol === "https:" || parsed.protocol === "http:")) {
+        const link = document.createElement("a");
+        link.href = parsed.href;
+        link.textContent = isMarkdown ? match[1] : ((parsed.hostname === "youtube.com" || parsed.hostname.endsWith(".youtube.com") || parsed.hostname === "youtu.be") ? "Watch the free YouTube preview ↗" : cleanUrl);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        if (!isMarkdown && (parsed.hostname === "youtube.com" || parsed.hostname.endsWith(".youtube.com") || parsed.hostname === "youtu.be")) {
+          link.className = "youtube-demo-link";
+          link.style.display = "inline-block";
+          link.style.color = "#f0d9c2";
+          link.style.textDecoration = "underline";
+          link.style.fontWeight = "700";
+          link.style.cursor = "pointer";
+        }
+        container.appendChild(link);
+      } else {
+        container.appendChild(document.createTextNode(isMarkdown ? match[0] : cleanUrl));
+      }
+      if (trailing) container.appendChild(document.createTextNode(trailing));
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < text.length) container.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+
+  function createCard(product, index) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const galleryId = "catalog-gallery-" + index;
+    const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    const gallery = document.createElement("div");
+    gallery.className = "card-gallery";
+    gallery.id = galleryId;
+    const imageContainer = document.createElement("div");
+    imageContainer.className = "card-gallery-images";
+
+    (images.length ? images : [""]).forEach((src, imageIndex) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "card-gallery-image-wrapper";
+      wrapper.style.display = imageIndex === 0 ? "block" : "none";
+      if (!src) wrapper.classList.add("placeholder-visible");
+      const img = document.createElement("img");
+      img.alt = product.name + " – product preview " + (imageIndex + 1);
+      img.loading = imageIndex === 0 ? "eager" : "lazy";
+      if (src) img.src = imageUrl(src);
+      img.onerror = function () {
+        this.style.display = "none";
+        wrapper.classList.add("placeholder-visible");
+      };
+      wrapper.appendChild(img);
+      imageContainer.appendChild(wrapper);
+    });
+
+    gallery.appendChild(imageContainer);
+    const nav = document.createElement("div");
+    nav.className = "card-gallery-nav";
+    const prev = document.createElement("button");
+    prev.type = "button"; prev.textContent = "←";
+    prev.setAttribute("aria-label", "Previous image");
+    prev.addEventListener("click", () => changeImage(-1, galleryId));
+    const next = document.createElement("button");
+    next.type = "button"; next.textContent = "→";
+    next.setAttribute("aria-label", "Next image");
+    next.addEventListener("click", () => changeImage(1, galleryId));
+    nav.append(prev, next);
+    gallery.appendChild(nav);
+
+    const zoom = document.createElement("div");
+    zoom.className = "zoom-label";
+    zoom.textContent = "Click on image to Zoom";
+    gallery.appendChild(zoom);
+    card.appendChild(gallery);
+
+    const content = document.createElement("div");
+    content.className = "card-content";
+    const title = document.createElement("h2");
+    title.textContent = product.name || "";
+    const description = document.createElement("div");
+    description.className = "description";
+    appendRichDescription(description, product.shortDescription || product.description || "");
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "$" + product.amount;
+    const more = document.createElement("a");
+    more.className = "buy-btn";
+    more.textContent = "More Info";
+    more.href = "product.html?id=" + encodeURIComponent(product.id);
+    content.append(title, description, price, more);
+    card.appendChild(content);
+
+    const firstImage = imageContainer.querySelector("img");
+    if (firstImage) updateGalleryImage(imageContainer.firstElementChild, firstImage);
+    return card;
+  }
+
+  function renderPagination(totalPages, currentPage) {
+    pagination.replaceChildren();
+    for (let page = 1; page <= totalPages; page++) {
+      const link = document.createElement("a");
+      link.href = page === 1 ? "secondlife-resources.html" : "secondlife-resources.html?page=" + page;
+      link.textContent = String(page);
+      if (page === currentPage) {
+        link.className = "active";
+        link.setAttribute("aria-current", "page");
+      }
+      pagination.appendChild(link);
+    }
+  }
+
+  async function loadCatalog() {
+    grid.innerHTML = '<p class="catalog-loading">Loading products...</p>';
+    try {
+      const response = await fetch(WORKER_URL + "/catalog", { method: "GET", cache: "no-store" });
+      if (!response.ok) throw new Error("Catalog request failed (" + response.status + ").");
+      const data = await response.json();
+      const allProducts = Array.isArray(data.products)
+        ? data.products.filter(product => product.category === "Second Life Resources")
+        : [];
+      const totalPages = Math.max(1, Math.ceil(allProducts.length / PAGE_SIZE));
+      const requestedPage = Math.max(1, parseInt(new URLSearchParams(location.search).get("page") || "1", 10) || 1);
+      const currentPage = Math.min(requestedPage, totalPages);
+      if (currentPage !== requestedPage) {
+        const url = new URL(location.href);
+        if (currentPage === 1) url.searchParams.delete("page");
+        else url.searchParams.set("page", String(currentPage));
+        history.replaceState({}, "", url);
+      }
+      const pageProducts = allProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      grid.replaceChildren();
+      if (!pageProducts.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No products are currently available.";
+        grid.appendChild(empty);
+      } else {
+        pageProducts.forEach((product, index) => grid.appendChild(createCard(product, (currentPage - 1) * PAGE_SIZE + index + 1)));
+      }
+      renderPagination(totalPages, currentPage);
+    } catch (error) {
+      grid.innerHTML = "";
+      const message = document.createElement("p");
+      message.textContent = "Products could not be loaded right now. Please refresh the page.";
+      grid.appendChild(message);
+      pagination.replaceChildren();
+      console.error("ShopLiannaX catalog:", error);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", loadCatalog);
+})();
+</script>
+
+</body>
+</html>

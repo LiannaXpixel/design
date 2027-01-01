@@ -429,6 +429,7 @@ function validProduct(p) {
     && !p.file.includes("..") && !p.file.startsWith("/")
     && Array.isArray(p.images) && p.images.length <= 12
     && p.images.every(x => typeof x === "string" && x.length <= 500)
+    && (p.category === undefined || p.category === "Products" || p.category === "Second Life Resources")
     && typeof p.active === "boolean";
 }
 
@@ -494,6 +495,7 @@ function createSitemap(catalog) {
   const staticPages = [
     { path: "/", changefreq: "weekly", priority: "1.0" },
     { path: "/products.html", changefreq: "weekly", priority: "0.9" },
+    { path: "/secondlife-resources.html", changefreq: "weekly", priority: "0.8" },
     {
       path: "/realistic-eyebrows-asset.html",
       changefreq: "weekly",
@@ -891,8 +893,8 @@ export default {
         const catalog = await readCatalog(env);
         const products = catalog.products
           .filter(p => p && p.active)
-          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl }) => ({
-            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || ""
+          .map(({ id, name, description, shortDescription, longDescription, amount, currency, images, detailUrl, category }) => ({
+            id, name, description, shortDescription: shortDescription || description || "", longDescription: longDescription || description || "", amount, currency, images, detailUrl: detailUrl || "", category: category || "Products"
           }));
         return withCors(json({ products }), request, env);
       }
