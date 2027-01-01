@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LiannaX EvoX Makeup Studio — Lelutka EvoX BOM</title>
+<meta name="description" content="Paint Lelutka EvoX BOM eyeshadow, liner, lipstick and gloss, then export 1024 or 2048 True Alpha PNGs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23100E15'/%3E%3Cpath d='M32 12c6 6 9 12 9 18a9 9 0 0 1-18 0c0-6 3-12 9-18z' fill='%23DDB47E'/%3E%3Cpath d='M22 46h20' stroke='%23DDB47E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --gold:#DDB47E;--gold-l:#F1DCBE;--gold-soft:#EBC896;
+  --bg:#0B0A0D;--panel:#100E15;--card:#17141C;--card2:#211D28;
+  --line:#2A2531;--line2:#332E3C;--line3:#4A4155;
+  --text:#F5F1EB;--dim:#B4ABA3;--muted:#847B88;--muted2:#A79C90;
+  --body:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:'Cormorant Garamond',Georgia,"Times New Roman",serif;
+}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a{color:inherit}
+
+.app{display:flex;height:100dvh;width:100%;flex-direction:column-reverse;overflow:hidden;background:var(--bg);color:var(--text)}
+
+.side{display:flex;flex-direction:column;gap:12px;flex:none;width:100%;height:46dvh;overflow-y:auto;overscroll-behavior:contain;
+  border-top:1px solid #241F2C;background:var(--panel);padding:16px}
+.side::-webkit-scrollbar{width:8px}
+.side::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.side::-webkit-scrollbar-track{background:transparent}
+
+.brand{position:relative;display:block;flex:none;overflow:hidden;border-radius:12px;
+  border:1px solid rgba(221,180,126,.35);padding:16px;text-align:center;text-decoration:none;transition:border-color .2s;
+  background:radial-gradient(120% 140% at 20% 0%,#2B2233 0%,#17131C 55%,#0E0C12 100%)}
+.brand:hover{border-color:rgba(221,180,126,.7)}
+.brand::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(221,180,126,.16),transparent 70%)}
+.rule{display:block;height:1px;width:64px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.brand-name{display:block;margin-top:6px;font-family:var(--display);font-size:21px;line-height:1;letter-spacing:.3em;color:var(--gold-l)}
+.brand-sub{display:block;margin-top:6px;font-size:8.5px;letter-spacing:.34em;text-transform:uppercase;color:#96897B}
+.brand .rule:last-child{margin-top:8px}
+
+.titleblock{padding:0 4px}
+.titleblock h1{margin:0;font-family:var(--display);font-size:19px;font-weight:500;line-height:1.25;letter-spacing:.03em;color:#F2E7D8}
+.titleblock p{margin:4px 0 0;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8A7F76}
+
+.card{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card-head h2{margin:0;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.note{margin:10px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+
+.pill{border:1px solid var(--line2);background:var(--card2);color:var(--muted);font-size:10px;font-weight:600;
+  letter-spacing:.03em;text-transform:uppercase;padding:3px 10px;border-radius:99px;cursor:pointer;transition:.18s;white-space:nowrap}
+.pill:hover{color:#CFC6BC}
+.pill.on{border-color:rgba(221,180,126,.7);background:rgba(221,180,126,.15);color:var(--gold-soft)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:500;
+  line-height:1.25;padding:8px;border-radius:8px;cursor:pointer;transition:.18s;text-align:center}
+.btn:hover{border-color:var(--line3);color:#EDE7DF}
+.btn.on{border-color:var(--gold);background:rgba(221,180,126,.15);color:#F4DDBB}
+.btn.primary{border-color:var(--gold);background:var(--gold);color:#171219;font-weight:600;padding:10px 8px}
+.btn.primary:hover{background:#E9C692;color:#171219}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.step{border:1px solid var(--line);background:var(--card);color:#8F857D;font-size:11.5px;font-weight:600;
+  letter-spacing:.02em;padding:8px 4px;border-radius:8px;cursor:pointer;transition:.18s}
+.step:hover{color:#E8DCCB}
+.step.active{border-color:var(--gold);background:var(--gold);color:#171219}
+
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel[hidden]{display:none}
+
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sw{display:block;width:100%;border:1px solid var(--line2);background:var(--card2);color:var(--dim);
+  padding:6px;border-radius:8px;cursor:pointer;text-align:left;transition:.18s}
+.sw:hover{border-color:var(--line3);color:#EDE7DF}
+.sw.active{border-color:var(--gold);background:rgba(221,180,126,.15);color:#F4DDBB}
+.thumb{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;height:56px;margin-bottom:6px}
+.thumb canvas{display:block;width:100%;height:100%}
+.sw-name{display:block;font-size:11px;font-weight:500;line-height:1.25}
+.vars{margin-top:12px}
+.vars-label{margin:0 0 6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+.fit{display:flex;flex-direction:column;gap:12px}
+.fit-row{display:flex;flex-direction:column;gap:5px}
+.fit-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fit-top span:first-child{font-size:12.5px;color:#E8E1D8}
+.fit-val{font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--gold)}
+input[type=range]{width:100%;height:4px;margin:4px 0;background:var(--line2);border-radius:99px;
+  -webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--gold);border:2px solid #171219;box-shadow:0 0 0 1px rgba(221,180,126,.45)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #171219;border-radius:50%;background:var(--gold)}
+
+.stage{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--bg)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid #241F2C;background:rgba(16,14,21,.9);padding:8px 12px}
+.tool-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--muted2);font-size:11px;
+  padding:5px 8px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip-btn{border:1px solid var(--line);background:var(--card);color:#C9BFB4;font-size:11px;padding:5px 9px;
+  border-radius:6px;cursor:pointer;transition:.18s;white-space:nowrap}
+.chip-btn:hover{border-color:rgba(221,180,126,.6);color:#F4DDBB}
+.chip-btn.active{border-color:var(--gold);color:var(--gold)}
+
+.viewport{position:relative;display:flex;min-height:0;flex:1;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+.frame{position:relative;aspect-ratio:1/1;width:min(100%,calc(52dvh - 80px));max-height:100%;touch-action:none;cursor:grab;
+  overflow:hidden;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.frame.grabbing{cursor:grabbing}
+.checker{background-color:#131119;background-image:
+  linear-gradient(45deg,#1a1720 25%,transparent 25%),linear-gradient(-45deg,#1a1720 25%,transparent 25%),
+  linear-gradient(45deg,transparent 75%,#1a1720 75%),linear-gradient(-45deg,transparent 75%,#1a1720 75%);
+  background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.inner{position:absolute;inset:0;transform-origin:center center;will-change:transform}
+#view{display:block;width:100%;height:100%}
+
+.stage-foot{display:flex;align-items:center;justify-content:center;border-top:1px solid #241F2C;
+  background:rgba(16,14,21,.8);padding:8px 16px}
+.stage-foot a{border:1px solid var(--line);background:var(--card);color:var(--muted2);font-size:11px;
+  padding:5px 16px;border-radius:99px;text-decoration:none;transition:.18s}
+.stage-foot a:hover{border-color:var(--gold);color:var(--gold)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);opacity:0;pointer-events:none;
+  background:var(--card);border:1px solid var(--gold);color:#F4DDBB;font-size:12px;font-weight:500;
+  padding:10px 16px;border-radius:99px;transition:.25s;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:1024px){
+  .app{flex-direction:row}
+  .side{width:382px;height:100%;border-top:0;border-right:1px solid #241F2C}
+  .frame{width:min(100%,calc(100dvh - 190px))}
+  .viewport{padding:20px}
+  .toolbar{padding:8px 20px}
+}
+</style>
+<script>if (window.self !== window.top) window.parent.postMessage({ type: 'SANDBOX_DOCUMENT_START' }, '*');</script><script>
+        (function() {
+            if (window.self === window.top) return;
+            var original = console.error;
+            console.error = function(format, error, where) {
+                if (error && typeof where === 'string' && where.indexOf('The above error occurred in') === 0) {
+                    window.parent.postMessage({ type: 'app_caught_error', error: { title: String(error), stack: error.stack || null } }, '*');
+                }
+                return original.apply(this, arguments);
+            };
+        })();
+        </script><script>
+    (function() {
+        var buffer = window.__base44_preview_native_failures;
+        if (!buffer || buffer.version !== 1 || !Array.isArray(buffer.entries)) {
+            buffer = { version: 1, entries: [], listenersInstalled: false };
+            window.__base44_preview_native_failures = buffer;
+        }
+        if (buffer.listenersInstalled) return;
+        function value(object, key) {
+            return object && typeof object[key] === 'string' ? object[key] : '';
+        }
+        function append(message) {
+            if (!message) return;
+            var normalizedMessage = String(message).slice(0, 5000);
+            for (var index = buffer.entries.length - 1; index >= 0; index--) {
+                var existing = buffer.entries[index];
+                if (existing && existing.level === 'error' && existing.message === normalizedMessage) {
+                    buffer.entries.splice(index, 1);
+                }
+            }
+            buffer.entries.push({
+                level: 'error',
+                message: normalizedMessage,
+                timestamp: Date.now()
+            });
+            if (buffer.entries.length > 100) {
+                buffer.entries.splice(0, buffer.entries.length - 100);
+            }
+        }
+        buffer.append = append;
+        function handleError(event) {
+            var target = event && event.target;
+            var tagName = value(target, 'tagName').toLowerCase() || 'window';
+            var isModule = tagName === 'script' && value(target, 'type').toLowerCase() === 'module';
+            var resourceType = isModule ? 'module' : tagName;
+            var url = value(target, 'src') || value(target, 'href') || value(event, 'filename');
+            var detail = value(event, 'message') || value(event && event.error, 'message');
+            var prefix = tagName === 'window' ? 'Native browser error' : 'Failed to load ' + resourceType;
+            append(prefix + (url ? ' ' + url : '') + (detail ? ': ' + detail : ''));
+        }
+        function rejectionReason(reason) {
+            if (typeof reason === 'string') return reason;
+            var message = value(reason, 'message');
+            if (message) return message;
+            try { return JSON.stringify(reason) || String(reason); }
+            catch (e) { return String(reason); }
+        }
+        function handleRejection(event) {
+            append('Unhandled promise rejection: ' + rejectionReason(event && event.reason));
+        }
+        function handleCspViolation(event) {
+            var blockedUri = value(event, 'blockedURI') || 'resource';
+            var directive = value(event, 'violatedDirective');
+            append('Content Security Policy blocked ' + blockedUri + (directive ? ' (' + directive + ')' : ''));
+        }
+        function overlayText(root, selector) {
+            var element = root && root.querySelector(selector);
+            return value(element, 'textContent').trim();
+        }
+        function captureViteOverlay(overlay) {
+            var root = overlay && overlay.shadowRoot;
+            var message = overlayText(root, '.message-body');
+            if (!message) return;
+            var plugin = overlayText(root, '.plugin');
+            var details = ['Vite build error: ' + (plugin ? plugin + ' ' : '') + message];
+            var file = overlayText(root, '.file');
+            var frame = overlayText(root, '.frame');
+            var stack = overlayText(root, '.stack');
+            if (file) details.push('File: ' + file);
+            if (frame) details.push(frame);
+            if (stack) details.push(stack);
+            append(details.join(String.fromCharCode(10)));
+        }
+        function captureViteOverlays(node) {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('vite-error-overlay')) captureViteOverlay(node);
+            if (!node.querySelectorAll) return;
+            var overlays = node.querySelectorAll('vite-error-overlay');
+            for (var index = 0; index < overlays.length; index++) captureViteOverlay(overlays[index]);
+        }
+        window.addEventListener('error', handleError, true);
+        window.addEventListener('unhandledrejection', handleRejection);
+        window.addEventListener('securitypolicyviolation', handleCspViolation);
+        if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+            captureViteOverlays(document.documentElement);
+            new MutationObserver(function(records) {
+                for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
+                    var nodes = records[recordIndex].addedNodes;
+                    for (var nodeIndex = 0; nodeIndex < nodes.length; nodeIndex++) {
+                        captureViteOverlays(nodes[nodeIndex]);
+                    }
+                }
+            }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+        buffer.listenersInstalled = true;
+    })();
+    </script><script data-preview-data-env-pin="true">
+    (function() {
+        var KEY = 'base44_data_env';
+        var APP_API_PATH = "/api/apps/6b36cac757fcf72ff03237d7/";
+        var STORAGE_KEY = KEY + ':' + APP_API_PATH;
+        var API_ORIGINS = ["https://app.base44.com", "https://base44.app"].map(function(u) { return new URL(u).origin; });
+        var REQUEST_INIT_KEYS = [
+            'method', 'headers', 'credentials', 'mode', 'cache', 'redirect',
+            'referrer', 'referrerPolicy', 'integrity', 'keepalive', 'signal', 'priority',
+        ];
+        var env = new URLSearchParams(window.location.search).get(KEY);
+        try {
+            if (env === 'dev' || env === 'prod') sessionStorage.setItem(STORAGE_KEY, env);
+            else env = sessionStorage.getItem(STORAGE_KEY);
+        } catch (e) {}
+        if (env !== 'dev' && env !== 'prod') return;
+        function pin(url) {
+            try {
+                var u = new URL(url, window.location.href);
+                var sameOrigin = u.origin === window.location.origin;
+                if (!sameOrigin && API_ORIGINS.indexOf(u.origin) === -1) return url;
+                // The app's own server routes and TanStack server functions build
+                // their SDK client from this request, so they need the selection too.
+                var appServerPath = sameOrigin && (
+                    u.pathname.startsWith('/api/') || u.pathname.startsWith('/_serverFn/')
+                );
+                if (!appServerPath && !u.pathname.startsWith(APP_API_PATH)) return url;
+                // Privileged function/agent routes trust this app's Preview host,
+                // not a dev parameter sent to the generic SDK API origin.
+                if (u.origin !== window.location.origin && (
+                    u.pathname.startsWith(APP_API_PATH + 'functions/') ||
+                    u.pathname.startsWith(APP_API_PATH + 'agents/')
+                )) {
+                    u = new URL(u.pathname + u.search + u.hash, window.location.origin);
+                }
+                u.searchParams.set(KEY, env);
+                return u.toString();
+            } catch (e) { return url; }
+        }
+        var origFetch = window.fetch;
+        window.fetch = function(input, init) {
+            if (typeof input === 'string' || input instanceof URL) {
+                return origFetch.call(this, pin(String(input)), init);
+            }
+            if (!input || !input.url) return origFetch.call(this, input, init);
+            var pinned = pin(input.url);
+            if (pinned === input.url) return origFetch.call(this, input, init);
+            try {
+                input = new Request(input, init);
+                if (!input.keepalive || !input.body) {
+                    return origFetch.call(this, new Request(pinned, input));
+                }
+                // RequestInit exposes an existing body as a stream, which Fetch
+                // forbids with keepalive. Buffer only that case, after init overrides.
+                var self = this;
+                return input.blob().then(function(body) {
+                    var rebuilt = { body: body };
+                    REQUEST_INIT_KEYS.forEach(function(key) {
+                        if (input[key] !== undefined) rebuilt[key] = input[key];
+                    });
+                    return origFetch.call(self, new Request(pinned, rebuilt));
+                });
+            } catch (error) { return Promise.reject(error); }
+        };
+        var origOpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url) {
+            arguments[1] = pin(String(url));
+            return origOpen.apply(this, arguments);
+        };
+        // The realtime socket picks its entity events' environment at the handshake.
+        var OrigWebSocket = window.WebSocket;
+        if (!OrigWebSocket) return;
+        var API_HOSTS = API_ORIGINS.map(function(o) { return new URL(o).host; });
+        function PinnedWebSocket(url, protocols) {
+            try {
+                var u = new URL(url, window.location.href);
+                var appHost = u.host === window.location.host || API_HOSTS.indexOf(u.host) !== -1;
+                if (appHost && u.pathname.startsWith('/ws-user-apps/')) {
+                    u.searchParams.set(KEY, env);
+                    url = u.toString();
+                }
+            } catch (e) {}
+            return new OrigWebSocket(url, protocols);
+        }
+        PinnedWebSocket.prototype = OrigWebSocket.prototype;
+        ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function(k) { PinnedWebSocket[k] = OrigWebSocket[k]; });
+        window.WebSocket = PinnedWebSocket;
+    })();
+    </script><script>
+        (function() {
+            if (window.self !== window.top) return;
+            var replaceState = history.replaceState;
+            history.replaceState = function() {
+                var before = new URL(window.location.href);
+                replaceState.apply(history, arguments);
+                var after = new URL(window.location.href);
+                if (!before.hash || after.hash || !before.searchParams.has('analytics-enable')) return;
+                before.searchParams.delete('analytics-enable');
+                // Anything else that changed is the app's own redirect, which a check must still see.
+                if (before.pathname !== after.pathname || String(before.searchParams) !== String(after.searchParams)) return;
+                replaceState.call(history, history.state, '', after.pathname + after.search + before.hash);
+            };
+        })();
+        </script><script defer data-preview-inject="true" data-parent-origins="https://app.base44.com https://superagent.base44.com" data-app-id="6b36cac757fcf72ff03237d7" data-preview-type="sandbox" data-rum-app-id="db50c921-10c3-4f12-bccb-950fa174b708" data-rum-client-token="pubfe8a4f2972b412b4556fd67e77f82cb4" data-dd-site="datadoghq.com" src="https://app.base44.com/builder-bridge.js?v=8d0560d6febfe9e8"></script><script>
+    (function() {
+        var IGNORE = { SCRIPT: 1, STYLE: 1, LINK: 1, META: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+        const fire = () => window.parent.postMessage({ type: 'IFRAME_CONTENT_READY' }, '*');
+        function check() {
+            var body = document.body;
+            if (!body) return false;
+            for (var idx = 0; idx < body.children.length; idx++) {
+                if (!IGNORE[body.children[idx].tagName]) return true;
+            }
+            return false;
+        }
+        function start() {
+            if (check()) { fire(); return; }
+            var observer = new MutationObserver(function() {
+                if (check()) { fire(); observer.disconnect(); }
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var APP_ID = "6b36cac757fcf72ff03237d7";
+        var PREVIEW_TYPE = "sandbox";
+        var on404 = false;
+        var booted = false;
+        function detect() { return !!document.querySelector('[data-source-location^="PageNotFound:"]'); }
+        function payload() { return { app_id: APP_ID, preview_type: PREVIEW_TYPE, url_path: window.location.pathname }; }
+        function tick() {
+            var now = detect();
+            if (now && !on404) {
+                on404 = true;
+                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND', payload: payload() }, '*');
+            } else if (!now && (on404 || !booted)) {
+                // On first tick of a fresh document, emit a cleared signal even when
+                // not currently on a 404 — the parent may have latched is404=true from
+                // a previous document at the same URL (e.g. after an iframe reload).
+                on404 = false;
+                window.parent.postMessage({ type: 'PREVIEW_PAGE_NOT_FOUND_CLEARED', payload: payload() }, '*');
+            }
+            booted = true;
+        }
+        function start() {
+            tick();
+            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var HEADINGS = ["Your app will appear here", "Your app starts here"];
+        var shown = false;
+        var booted = false;
+        var documentId = Math.random().toString(36).slice(2);
+        function detect() {
+            var hs = document.getElementsByTagName('h1');
+            for (var i = 0; i < hs.length; i++) {
+                if (HEADINGS.indexOf((hs[i].textContent || '').trim()) !== -1) return true;
+            }
+            return false;
+        }
+        function payload() { return { app_id: "6b36cac757fcf72ff03237d7", preview_type: "sandbox", url_path: window.location.pathname, document_id: documentId }; }
+        function tick() {
+            var now = detect();
+            if (now && !shown) {
+                shown = true;
+                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_SHOWN', payload: payload() }, '*');
+            } else if (!now && (shown || !booted)) {
+                shown = false;
+                window.parent.postMessage({ type: 'PREVIEW_TEMPLATE_HOME_CLEARED', payload: payload() }, '*');
+            }
+            booted = true;
+        }
+        function start() {
+            tick();
+            new MutationObserver(tick).observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+        if (document.body) { start(); }
+        else { document.addEventListener('DOMContentLoaded', start, { once: true }); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        function fire() { window.parent.postMessage({ type: 'REACT_ROOT_HAS_CHILDREN' }, '*'); }
+        function findRoot() {
+            return document.getElementById('root')
+                || document.getElementById('app')
+                || document.querySelector('[data-react-root]');
+        }
+        // One-shot: wait for DOMContentLoaded (static HTML parsed by then, so the
+        // Base44 convention <div id="root"> is either present or not coming),
+        // observe the root's childList until the first element child appears,
+        // then fire and disconnect. No tree-wide subtree observer.
+        function start() {
+            var root = findRoot();
+            if (!root) return;
+            if (root.childElementCount > 0) { fire(); return; }
+            var obs = new MutationObserver(function() {
+                if (root.childElementCount > 0) { fire(); obs.disconnect(); }
+            });
+            obs.observe(root, { childList: true });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start, { once: true });
+        } else { start(); }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        function postUnsupported(reason) {
+            window.parent.postMessage({
+                type: 'IFRAME_FIRST_CONTENTFUL_PAINT_UNSUPPORTED',
+                payload: { reason: reason, userAgent: navigator.userAgent }
+            }, '*');
+        }
+        if (typeof PerformanceObserver === 'undefined') {
+            postUnsupported('no_performance_observer');
+            return;
+        }
+        try {
+            var obs = new PerformanceObserver(function(list) {
+                var entries = list.getEntries();
+                for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].name === 'first-contentful-paint') {
+                        obs.disconnect();
+                        window.parent.postMessage({ type: 'IFRAME_FIRST_CONTENTFUL_PAINT' }, '*');
+                        return;
+                    }
+                }
+            });
+            obs.observe({ type: 'paint', buffered: true });
+        } catch (e) {
+            postUnsupported('observe_threw:' + (e && e.name ? e.name : 'Error'));
+        }
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var APP_ID = "6b36cac757fcf72ff03237d7";
+        var PREVIEW_TYPE = "sandbox";
+        var DEPS_PATH = '/node_modules/.vite/deps/';
+        var fired = false;
+        function isViteDep(url) {
+            return typeof url === 'string' && url.indexOf(DEPS_PATH) !== -1;
+        }
+        var confirmed = {};
+        function looksFailed(entry) {
+            // HTTP failure status (Chrome 109+).
+            if (entry.responseStatus && entry.responseStatus >= 400) return true;
+            // Aborted / blocked / network-error: request ran, nothing decoded.
+            // decodedBodySize === 0 distinguishes from cache hits (Safari has no
+            // deliveryType, so we can't rely on it to exclude cached responses).
+            return entry.transferSize === 0
+                && entry.decodedBodySize === 0
+                && entry.duration > 0
+                && entry.responseEnd > 0;
+        }
+        // WebKit has no responseStatus and zeroes every size on a cache hit, so the
+        // size heuristic alone flags every cached dep. Re-ask the server instead; a
+        // rejected HEAD proves nothing, WebKit aborts it when the frame navigates away.
+        function confirmThenReport(entry) {
+            if (confirmed[entry.name]) return;
+            confirmed[entry.name] = true;
+            fetch(entry.name, { method: 'HEAD', cache: 'no-store' }).then(function(res) {
+                var type = res.headers.get('content-type') || '';
+                if (res.status >= 400 || type.indexOf('text/html') !== -1) report(entry, res.status);
+            }, function() {});
+        }
+        function report(entry, confirmedStatus) {
+            if (fired) return;
+            fired = true;
+            var nativeBuffer = window.__base44_preview_native_failures;
+            if (nativeBuffer && typeof nativeBuffer.append === 'function') {
+                nativeBuffer.append('Failed to load module ' + entry.name);
+            }
+            window.parent.postMessage({
+                type: 'SANDBOX_VITE_DEPS_404',
+                payload: {
+                    app_id: APP_ID,
+                    preview_type: PREVIEW_TYPE,
+                    url: entry.name,
+                    initiator_type: entry.initiatorType,
+                    response_status: entry.responseStatus || confirmedStatus
+                }
+            }, '*');
+        }
+        new PerformanceObserver(function(list) {
+            if (fired) return;
+            var entries = list.getEntries();
+            for (var i = 0; i < entries.length; i++) {
+                if (isViteDep(entries[i].name) && looksFailed(entries[i])) {
+                    if ('responseStatus' in entries[i]) {
+                        report(entries[i]);
+                        return;
+                    }
+                    confirmThenReport(entries[i]);
+                }
+            }
+        }).observe({ type: 'resource', buffered: true });
+    })();
+    </script><script>
+    (function() {
+        if (typeof PerformanceObserver === 'undefined') return;
+        var reported = {};
+        // Only the app's own module trees may put an error over the preview. A page
+        // can load an optional classic script (analytics, a widget) that fails while
+        // the app renders perfectly well; that must not read as broken app code.
+        // Recording is deliberately wider than reporting — the console buffer keeps
+        // every failed module for diagnostics.
+        function isAppModule(path) {
+            return path.indexOf('/src/') === 0 || path.indexOf('/base44/') === 0;
+        }
+        function modulePath(url) {
+            try {
+                var path = new URL(url, window.location.href).pathname;
+                // The bridge probes this standard SDK path opportunistically;
+                // legacy/custom apps are allowed not to provide it.
+                if (path === '/src/api/base44Client.js') return '';
+                if (path.indexOf('/node_modules/.vite/deps/') !== -1) return '';
+                return /[.](?:[cm]?[jt]sx?)$/i.test(path) ? path : '';
+            } catch (e) {
+                return '';
+            }
+        }
+        new PerformanceObserver(function(list) {
+            var entries = list.getEntries();
+            for (var index = 0; index < entries.length; index++) {
+                var entry = entries[index];
+                if (entry.initiatorType !== 'script') continue;
+                var status = entry.responseStatus;
+                if (!status) continue;
+                var path = modulePath(entry.name);
+                if (!path) continue;
+                if (status < 400) {
+                    // Recovered (an HMR fix re-requests it). Forget it, or breaking the
+                    // same path again later this document would be silently suppressed.
+                    delete reported[path];
+                    continue;
+                }
+                var message = status === 404
+                    ? 'Module not found: ' + path
+                    : 'Module failed to load (' + status + '): ' + path;
+                var buffer = window.__base44_preview_native_failures;
+                if (buffer && typeof buffer.append === 'function') buffer.append(message);
+                if (!isAppModule(path) || reported[path] || window.self === window.top) continue;
+                reported[path] = true;
+                window.parent.postMessage({
+                    type: 'SANDBOX_MODULE_LOAD_FAILED',
+                    payload: { path: path, status: status, message: message }
+                }, '*');
+            }
+        }).observe({ type: 'resource', buffered: true });
+    })();
+    </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') return;
+        var DEPS_PATH = '/node_modules/.vite/deps/';
+        var QUIESCENCE_MS = 1500;
+        var POLL_MS = 500;
+        var fired = false;
+        var intervalId = setInterval(function() {
+            if (fired) return;
+            var entries = performance.getEntriesByType('resource');
+            var lastDepEnd = 0;
+            for (var i = 0; i < entries.length; i++) {
+                if (entries[i].name.indexOf(DEPS_PATH) === -1) continue;
+                if (entries[i].responseEnd > lastDepEnd) lastDepEnd = entries[i].responseEnd;
+            }
+            if (lastDepEnd === 0) return;
+            if (performance.now() - lastDepEnd >= QUIESCENCE_MS) {
+                fired = true;
+                clearInterval(intervalId);
+                window.parent.postMessage({ type: 'IFRAME_VITE_DEPS_SETTLED' }, '*');
+            }
+        }, POLL_MS);
+    })();
+    </script><script>
+        window.__base44_sdk_attach = import("/src/api/base44Client.js").then(({ base44 }) => {
+            if (base44) {
+                Object.defineProperty(window, "base44_sdk", {
+                    value: base44,
+                    writable: false,
+                    configurable: true
+                });
+            }
+        }).catch((e) => {
+            // Some legacy/custom apps may not have the standard client module.
+            // Leave window.base44_sdk undefined; PreviewLens can fall back to UI/network checks.
+            window.parent.postMessage({ type: "PREVIEW_LENS_SDK_ATTACH_FAILED", error: String(e) }, "*");
+        });
+        </script><script type="module">
+        try {
+            const { createHotContext } = await import("/@vite/client");
+            const hot = createHotContext("/__builder-bridge-hmr");
+            const previewFEVersion = Number(new URLSearchParams(window.location.search).get("previewFE_version")) || 0;
+        
+            let wsOpenedAt = 0;
+            hot.on("vite:ws:connect", () => {
+                wsOpenedAt = Date.now();
+                window.parent.postMessage({ type: "SANDBOX_WS_CONNECT" }, "*");
+            });
+            hot.on("vite:ws:disconnect", () => {
+                let sw = null;
+                try { sw = navigator.serviceWorker; } catch (e) {}  // SecurityError where storage is denied
+                const staleClient = Date.now() - wsOpenedAt < 1000 && !!(sw && sw.controller);
+                window.parent.postMessage({ type: "SANDBOX_WS_DISCONNECT", payload: { stale_client: staleClient } }, "*");
+                if (!staleClient) return;
+                // Vite awaits this before it reloads, so the reload fetches fresh modules.
+                return Promise.race([
+                    Promise.all([
+                        sw.getRegistrations().then((regs) => Promise.all(regs.map((reg) => reg.unregister()))),
+                        caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))),
+                    ]),
+                    new Promise((resolve) => setTimeout(resolve, 2000)),
+                ]).catch(() => {});
+            });
+    
+            hot.on("vite:error", (payload) => {
+                const err = payload && payload.err && typeof payload.err === "object" ? payload.err : {};
+                const message = typeof err.message === "string" ? err.message : "Unknown build error";
+                const plugin = typeof err.plugin === "string" ? `[plugin:${err.plugin}] ` : "";
+                const details = [`Vite build error: ${plugin}${message}`];
+                const loc = err.loc && typeof err.loc === "object" ? err.loc : null;
+                let file = loc && typeof loc.file === "string"
+                    ? loc.file
+                    : (typeof err.id === "string" ? err.id : "");
+                if (file) {
+                    file = file.split("?")[0];
+                    if (loc && Number.isFinite(loc.line) && Number.isFinite(loc.column)) {
+                        file += `:${loc.line}:${loc.column}`;
+                    }
+                    details.push(`File: ${file}`);
+                }
+                if (typeof err.frame === "string" && err.frame.trim()) details.push(err.frame.trim());
+                if (typeof err.stack === "string" && err.stack.trim()) details.push(err.stack.trim());
+
+                const nativeBuffer = window.__base44_preview_native_failures;
+                if (!nativeBuffer || typeof nativeBuffer.append !== "function") return;
+                nativeBuffer.append(details.join(String.fromCharCode(10)));
+            });
+    
+            let hotUpdateStartedAt = 0;
+            hot.on("vite:beforeUpdate", () => { hotUpdateStartedAt = performance.now(); });
+            hot.on("vite:afterUpdate", () => {
+                const startedAt = hotUpdateStartedAt;
+                requestAnimationFrame(() => {
+                    window.parent.postMessage({ type: "SANDBOX_HOT_UPDATE_PAINTED", duration_ms: performance.now() - startedAt }, "*");
+                });
+            });
+    
+            hot.on("vite:beforeFullReload", (reload) => {
+                window.parent.postMessage({ type: "sandbox:beforeFullReload", payload: {
+                    path: reload?.path ?? null,
+                    triggered_by: reload?.triggeredBy ?? null,
+                    ms_since_ws_connect: wsOpenedAt ? Date.now() - wsOpenedAt : null,  // ~0 = Vite's reload held while no page was connected
+                    page_age_ms: Math.round(performance.now()),
+                } }, "*");
+                if (previewFEVersion > 0) return new Promise(() => {});
+            });
+    
+        } catch (e) {
+            window.parent.postMessage({ type: "SANDBOX_WS_ATTACH_FAILED", error: String(e) }, "*");
+        }
+        </script><script>
+        (function() {
+            var INTERVAL_MS = 30 * 60 * 1000;
+            var PROBE_MS = 15 * 1000;
+            var last = Date.now();
+            function renew() {
+                last = Date.now();
+                fetch("/base44-preview-session", {
+                    credentials: 'same-origin', cache: 'no-store', headers: {"x-base44-preview-keepalive": "1"}
+                }).then(function(r) {
+                    if ((r.status === 401 || r.status === 403) && window.self !== window.top) window.parent.postMessage({ type: "preview:requestRefresh" }, '*');
+                }).catch(function() {});
+            }
+            setInterval(renew, INTERVAL_MS);
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible' && Date.now() - last >= INTERVAL_MS) renew();
+            });
+            // A refused module is an opaque load error (WebKit has no responseStatus), and a grant keyed on IP+UA
+            // ends mid-page when the client's IP changes, so ask whether the session is still there.
+            var pending = 0;
+            function probe() {
+                var wait = last + PROBE_MS - Date.now();
+                if (wait <= 0) renew();
+                else if (!pending) pending = setTimeout(function() { pending = 0; renew(); }, wait);
+            }
+            window.addEventListener('error', probe, true);
+            window.addEventListener('unhandledrejection', probe);
+        })();
+        </script><script>
+    (function() {
+        if (window.self === window.top) return;
+        var lastUrl = window.location.href;
+        function notify() {
+            var url = window.location.href;
+            if (url === lastUrl) return;
+            lastUrl = url;
+            window.parent.postMessage({ type: 'APP_CHANGED_URL', url: url }, '*');
+        }
+        var origPush = history.pushState.bind(history);
+        history.pushState = function() { origPush.apply(history, arguments); notify(); };
+        var origReplace = history.replaceState.bind(history);
+        history.replaceState = function() { origReplace.apply(history, arguments); notify(); };
+        window.addEventListener('popstate', notify);
+        window.parent.postMessage({ type: 'APP_CHANGED_URL', url: window.location.href }, '*');
+    })();
+    </script></head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <a class="brand" href="https://shopliannax.com/" target="_blank" rel="noopener noreferrer">
+      <span class="rule"></span>
+      <span class="brand-name">SHOPLIANNAX</span>
+      <span class="brand-sub">Second Life · BOM Cosmetics</span>
+      <span class="rule"></span>
+    </a>
+
+    <div class="titleblock">
+      <h1>LiannaX EvoX Makeup Studio</h1>
+      <p>Lelutka EvoX BOM · True Alpha 1024 &amp; 2048</p>
+    </div>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>EvoX Head Skin Guide</h2>
+        <button type="button" class="pill on" id="skinToggle">Skin On</button>
+      </header>
+      <div class="two">
+        <button type="button" class="btn" id="loadSkinBtn">+ Load Skin UV</button>
+        <button type="button" class="btn" id="builtInBtn">Use Built-in UV</button>
+      </div>
+      <input type="file" id="skinFile" accept="image/*" hidden>
+      <p class="note">Preview only — the skin is never baked into the exported BOM PNGs.</p>
+    </section>
+
+    <nav class="steps">
+      <button type="button" class="step active" data-step="eyes">1. Eyes</button>
+      <button type="button" class="step" data-step="lips">2. Lips</button>
+      <button type="button" class="step" data-step="export">3. Export</button>
+    </nav>
+
+    <div class="panel" data-panel="eyes">
+      <section class="card">
+        <header class="card-head">
+          <h2>Eyeshadow Styles</h2>
+          <button type="button" class="pill on" id="eyeToggle">Makeup On</button>
+        </header>
+        <div class="swatches" id="eyeStyles"></div>
+        <div class="vars">
+          <p class="vars-label">Variations</p>
+          <div class="grid4" id="eyeVariations"></div>
+        </div>
+        <p class="note">Every style is built from your own five layers — recoloured, never redrawn.</p>
+      </section>
+    </div>
+
+    <div class="panel" data-panel="lips" hidden>
+      <section class="card">
+        <header class="card-head">
+          <h2>Lipstick Shades</h2>
+          <button type="button" class="pill on" id="lipToggle">Makeup On</button>
+        </header>
+        <div class="swatches" id="lipShades"></div>
+        <div class="vars">
+          <p class="vars-label">Finish</p>
+          <div class="grid4" id="lipFinishes"></div>
+        </div>
+        <p class="note">The lips are their own layer, set apart from the eyes. Choose Natural to leave the skin's own lips untouched.</p>
+      </section>
+    </div>
+
+    <div class="panel" data-panel="export" hidden>
+      <section class="card">
+        <header class="card-head"><h2>Export</h2></header>
+        <p class="vars-label">Resolution</p>
+        <div class="two" id="resBtns">
+          <button type="button" class="btn" data-res="1024">1024 × 1024</button>
+          <button type="button" class="btn on" data-res="2048">2048 × 2048</button>
+        </div>
+        <div class="stack" style="margin-top:8px">
+          <button type="button" class="btn primary" id="exportAlpha">Export Makeup PNG (True Alpha)</button>
+          <button type="button" class="btn" id="exportPreview">Export Preview PNG</button>
+        </div>
+        <p class="note">True alpha keeps the background transparent for BOM layers. The preview export keeps the skin, so you can show the look.</p>
+      </section>
+    </div>
+
+    <section class="card" id="fitCard">
+      <header class="card-head">
+        <h2>Fit Layer on EvoX Face</h2>
+        <button type="button" class="pill" id="resetFit">Reset</button>
+      </header>
+      <div class="fit">
+        <div class="fit-row">
+          <div class="fit-top"><span>Layer Opacity</span><span class="fit-val" id="vOpacity">100%</span></div>
+          <input type="range" id="rOpacity" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="fit-row">
+          <div class="fit-top"><span>Layer Scale</span><span class="fit-val" id="vScale">100%</span></div>
+          <input type="range" id="rScale" min="80" max="120" step="1" value="100">
+        </div>
+        <div class="fit-row">
+          <div class="fit-top"><span>Horizontal Offset X</span><span class="fit-val" id="vX">0 px</span></div>
+          <input type="range" id="rX" min="-80" max="80" step="1" value="0">
+        </div>
+        <div class="fit-row">
+          <div class="fit-top"><span>Vertical Offset Y</span><span class="fit-val" id="vY">0 px</span></div>
+          <input type="range" id="rY" min="-80" max="80" step="1" value="0">
+        </div>
+        <div class="fit-row">
+          <div class="fit-top"><span>Custom Hue Shift</span><span class="fit-val" id="vHue">0°</span></div>
+          <input type="range" id="rHue" min="-180" max="180" step="1" value="0">
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="toolbar">
+      <div class="tool-group">
+        <span class="chip" id="zoomLabel">Zoom: 100%</span>
+        <button type="button" class="chip-btn" id="zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" class="chip-btn" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" class="chip-btn" id="resetView">Reset View</button>
+      </div>
+      <div class="tool-group">
+        <span class="chip" id="exportLabel">Export: 2048 × 2048 True Alpha</span>
+        <button type="button" class="chip-btn" id="holdSkin">Hold to View Base Skin</button>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <div class="frame checker" id="frame">
+        <div class="inner" id="inner">
+          <canvas id="view" width="1024" height="1024"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <a href="https://shopliannax.com/" target="_blank" rel="noopener noreferrer">© 2026 ShopLiannaX • shopliannax.com</a>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var BASE = 1024;
+
+  var HOST = 'https://lianna-makeup-studio.base44.app/makeup/';
+
+  var SRC = {
+    rhinestone: HOST + 'rhinestone.png',
+    silver: HOST + 'silver.png',
+    violet: HOST + 'violet.png',
+    rose: HOST + 'rose.png',
+    teal: HOST + 'teal.png',
+    skin: HOST + 'skin.png'
+  };
+
+  var TINTS = [
+    { k: null, w: 'Natural' },
+    { k: '#E08A8A', w: 'Rose' },
+    { k: '#A98BE0', w: 'Violet' },
+    { k: '#5FC6C0', w: 'Teal' },
+    { k: '#C9494F', w: 'Crimson' },
+    { k: '#E5B96A', w: 'Gold' }
+  ];
+
+  var BASE_NAMES = {
+    rhinestone: ['Rhinestone Noir', 'Rhinestone Rose', 'Rhinestone Violet', 'Rhinestone Teal', 'Rhinestone Crimson', 'Rhinestone Gold'],
+    silver: ['Silver Ice', 'Silver Rose', 'Silver Violet', 'Silver Teal', 'Silver Crimson', 'Silver Gold'],
+    violet: ['Violet Glow', 'Violet Rose', 'Violet Orchid', 'Violet Teal', 'Violet Crimson', 'Violet Gold'],
+    rose: ['Rose Gold', 'Rose Blush', 'Rose Plum', 'Rose Teal', 'Rose Crimson', 'Rose Amber'],
+    teal: ['Teal Glow', 'Teal Mint', 'Teal Violet', 'Teal Ocean', 'Teal Crimson', 'Teal Gold']
+  };
+
+  var STYLES = [];
+  ['rhinestone', 'silver', 'violet', 'rose', 'teal'].forEach(function (base) {
+    BASE_NAMES[base].forEach(function (name, i) {
+      STYLES.push({ n: name, b: base, t: TINTS[i].k });
+    });
+  });
+
+  var VARIATIONS = {
+    'Soft': { alpha: 0.55, filter: 'none' },
+    'Original': { alpha: 1, filter: 'none' },
+    'Intense': { alpha: 1, filter: 'contrast(1.18) saturate(1.25)' },
+    'Glitter Pop': { alpha: 1, filter: 'brightness(1.18) contrast(1.1)' }
+  };
+
+  var LIP_SHADES = [
+    { n: 'Natural', c: null },
+    { n: 'Nude Rose', c: '#C98B7E' },
+    { n: 'Blush', c: '#D68C93' },
+    { n: 'Peony', c: '#C9677E' },
+    { n: 'Rosewood', c: '#A85A5E' },
+    { n: 'Mauve', c: '#9E6C88' },
+    { n: 'Berry', c: '#9B3F5C' },
+    { n: 'Cherry', c: '#C0303F' },
+    { n: 'Crimson', c: '#B0202C' },
+    { n: 'Wine', c: '#7A2436' },
+    { n: 'Plum', c: '#6B3459' },
+    { n: 'Coral', c: '#DE6A56' },
+    { n: 'Terracotta', c: '#B56245' },
+    { n: 'Fuchsia', c: '#C23F8C' },
+    { n: 'Vamp', c: '#5E1B28' }
+  ];
+
+  var FINISHES = { 'Matte': 0.95, 'Satin': 0.8, 'Gloss': 0.66, 'Metallic': 0.72 };
+
+  var state = {
+    step: 'eyes',
+    skinOn: true,
+    customSkin: null,
+    eyeOn: true, eyeStyle: 0, eyeVar: 'Original',
+    lipOn: true, lipShade: 0, lipFinish: 'Satin',
+    fit: { opacity: 100, scale: 100, x: 0, y: 0, hue: 0 },
+    zoom: 1, panX: 0, panY: 0,
+    res: 2048,
+    hold: false
+  };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+
+  var view = $('#view');
+  var vctx = view.getContext('2d');
+  var frame = $('#frame');
+  var inner = $('#inner');
+  var toastEl = $('#toast');
+  var toastTimer = 0;
+  var IMG = {};
+  var ready = false;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+  }
+
+  function loadImg(src, plain) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      if (!plain) img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () {
+        if (!plain) { loadImg(src, true).then(resolve, reject); return; }
+        reject(new Error(src));
+      };
+      img.src = src;
+    });
+  }
+
+  function skinImage() { return state.customSkin || IMG.skin; }
+
+  /* ---------------- eye layer: your PNG, recoloured ---------------- */
+  function eyeLayer(style, size) {
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var x = c.getContext('2d');
+    var src = IMG[style.b];
+    x.drawImage(src, 0, 0, size, size);
+    if (style.t) {
+      x.globalCompositeOperation = 'color';
+      x.fillStyle = style.t;
+      x.fillRect(0, 0, size, size);
+      x.globalCompositeOperation = 'destination-in';
+      x.drawImage(src, 0, 0, size, size);
+    }
+    return c;
+  }
+
+  var mainLayer = null;
+  var mainLayerKey = '';
+
+  function currentEyeLayer() {
+    var key = state.eyeStyle + '|' + state.eyeVar;
+    if (!mainLayer || mainLayerKey !== key) {
+      mainLayer = eyeLayer(STYLES[state.eyeStyle], BASE);
+      mainLayerKey = key;
+    }
+    return mainLayer;
+  }
+
+  /* ---------------- lip layer: your skin's own lips, tinted ---------------- */
+  var lipMask = null;
+  var lipMaskFor = null;
+
+  function buildLipMask() {
+    var img = skinImage();
+    var c = document.createElement('canvas');
+    c.width = BASE;
+    c.height = BASE;
+    var x = c.getContext('2d');
+    x.drawImage(img, 0, 0, BASE, BASE);
+    var d = x.getImageData(0, 0, BASE, BASE);
+    var p = d.data;
+    for (var i = 0; i < p.length; i += 4) {
+      var idx = i / 4;
+      var px = idx % BASE;
+      var py = (idx - px) / BASE;
+      var a = 0;
+      if (px > 366 && px < 660 && py > 690 && py < 905) {
+        var r = p[i], g = p[i + 1], b = p[i + 2];
+        var redness = (r - g) + (r - b) * 0.35;
+        if (redness > 42 && r > 110) a = clamp((redness - 42) / 40, 0, 1);
+      }
+      p[i] = 255;
+      p[i + 1] = 255;
+      p[i + 2] = 255;
+      p[i + 3] = a * 255;
+    }
+    x.putImageData(d, 0, 0);
+    lipMask = c;
+    lipMaskFor = img;
+  }
+
+  function lipLayer(size) {
+    var shade = LIP_SHADES[state.lipShade];
+    if (!shade || !shade.c) return null;
+    if (!lipMask || lipMaskFor !== skinImage()) buildLipMask();
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var x = c.getContext('2d');
+    x.drawImage(lipMask, 0, 0, size, size);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = shade.c;
+    x.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  /* ---------------- compositing ---------------- */
+  function applyFit(ctx, size, draw) {
+    var k = size / BASE;
+    ctx.save();
+    ctx.globalAlpha = state.fit.opacity / 100;
+    if ('filter' in ctx && state.fit.hue) ctx.filter = 'hue-rotate(' + state.fit.hue + 'deg)';
+    ctx.translate(size / 2 + state.fit.x * k, size / 2 + state.fit.y * k);
+    ctx.scale(state.fit.scale / 100, state.fit.scale / 100);
+    ctx.translate(-size / 2, -size / 2);
+    draw();
+    ctx.restore();
+  }
+
+  function paint(ctx, size, opts) {
+    var o = opts || {};
+    var withSkin = o.withSkin !== false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    if ('filter' in ctx) ctx.filter = 'none';
+    ctx.clearRect(0, 0, size, size);
+    var skin = skinImage();
+    if (withSkin && state.skinOn && skin) ctx.drawImage(skin, 0, 0, size, size);
+    if (!ready || state.hold) return;
+
+    if (state.eyeOn) {
+      var v = VARIATIONS[state.eyeVar] || VARIATIONS.Original;
+      applyFit(ctx, size, function () {
+        ctx.globalAlpha = (state.fit.opacity / 100) * v.alpha;
+        if ('filter' in ctx) {
+          var parts = [];
+          if (state.fit.hue) parts.push('hue-rotate(' + state.fit.hue + 'deg)');
+          if (v.filter !== 'none') parts.push(v.filter);
+          ctx.filter = parts.length ? parts.join(' ') : 'none';
+        }
+        ctx.drawImage(currentEyeLayer(), 0, 0, size, size);
+      });
+    }
+
+    if (state.lipOn) {
+      var lip = lipLayer(size);
+      if (lip) {
+        applyFit(ctx, size, function () {
+          ctx.globalAlpha = (state.fit.opacity / 100) * (FINISHES[state.lipFinish] || 0.8);
+          if ('filter' in ctx) ctx.filter = state.fit.hue ? 'hue-rotate(' + state.fit.hue + 'deg)' : 'none';
+          ctx.globalCompositeOperation = 'color';
+          ctx.drawImage(lip, 0, 0);
+        });
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+
+  var raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; paint(vctx, BASE, { withSkin: true }); });
+  }
+
+  /* ---------------- export ---------------- */
+  function exportPNG(withSkin) {
+    var size = state.res;
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var cx = c.getContext('2d');
+    var wasHold = state.hold;
+    state.hold = false;
+    paint(cx, size, { withSkin: withSkin && state.skinOn });
+    state.hold = wasHold;
+
+    try {
+      c.toBlob(onBlob, 'image/png');
+    } catch (err) {
+      toast('Export blocked — reload the page and try again');
+    }
+
+    function onBlob(blob) {
+      if (!blob) { toast('Export failed — try again'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'LiannaX-EvoX-' + (withSkin ? 'Preview' : 'Makeup') + '-' + size + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast((withSkin ? 'Preview' : 'True alpha') + ' PNG saved · ' + size + ' × ' + size);
+    }
+  }
+
+  /* ---------------- swatches ---------------- */
+  var THUMB_CROP = { x: 140, y: 380, w: 744, h: 446 };
+
+  function paintStyleThumb(canvas, style) {
+    var x = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    x.clearRect(0, 0, w, h);
+    var small = eyeLayer(style, 256);
+    var k = 256 / BASE;
+    x.drawImage(small, THUMB_CROP.x * k, THUMB_CROP.y * k, THUMB_CROP.w * k, THUMB_CROP.h * k, 0, 0, w, h);
+  }
+
+  function paintLipThumb(canvas, shade) {
+    var x = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    x.clearRect(0, 0, w, h);
+    if (!shade.c) {
+      x.strokeStyle = 'rgba(221,180,126,0.45)';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(w * 0.2, h * 0.56);
+      x.quadraticCurveTo(w * 0.5, h * 0.34, w * 0.8, h * 0.56);
+      x.quadraticCurveTo(w * 0.5, h * 0.78, w * 0.2, h * 0.56);
+      x.stroke();
+      return;
+    }
+    var g = x.createLinearGradient(0, h * 0.3, 0, h * 0.75);
+    g.addColorStop(0, shade.c);
+    g.addColorStop(1, 'rgba(0,0,0,0.35)');
+    x.beginPath();
+    x.moveTo(w * 0.16, h * 0.55);
+    x.bezierCurveTo(w * 0.32, h * 0.32, w * 0.42, h * 0.36, w * 0.5, h * 0.45);
+    x.bezierCurveTo(w * 0.58, h * 0.36, w * 0.68, h * 0.32, w * 0.84, h * 0.55);
+    x.bezierCurveTo(w * 0.68, h * 0.78, w * 0.58, h * 0.82, w * 0.5, h * 0.75);
+    x.bezierCurveTo(w * 0.42, h * 0.82, w * 0.32, h * 0.78, w * 0.16, h * 0.55);
+    x.closePath();
+    x.fillStyle = shade.c;
+    x.fill();
+    var hl = x.createRadialGradient(w * 0.42, h * 0.62, 1, w * 0.42, h * 0.62, w * 0.16);
+    hl.addColorStop(0, 'rgba(255,255,255,0.5)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = hl;
+    x.fill();
+  }
+
+  function buildSwatches(el, items, activeIndex, kind) {
+    el.innerHTML = items.map(function (it, i) {
+      return '<button type="button" class="sw' + (i === activeIndex ? ' active' : '') + '" data-i="' + i + '">' +
+        '<span class="thumb checker"><canvas width="200" height="120"></canvas></span>' +
+        '<span class="sw-name">' + it.n + '</span></button>';
+    }).join('');
+    $$('canvas', el).forEach(function (c, i) {
+      if (kind === 'eye') paintStyleThumb(c, items[i]);
+      else paintLipThumb(c, items[i]);
+    });
+  }
+
+  var eyeStylesEl = $('#eyeStyles');
+  var lipShadesEl = $('#lipShades');
+  var eyeVarEl = $('#eyeVariations');
+  var lipFinishEl = $('#lipFinishes');
+
+  function buildAll() {
+    buildSwatches(eyeStylesEl, STYLES, state.eyeStyle, 'eye');
+    buildSwatches(lipShadesEl, LIP_SHADES, state.lipShade, 'lip');
+  }
+
+  eyeVarEl.innerHTML = Object.keys(VARIATIONS).map(function (name) {
+    return '<button type="button" class="btn" data-var="' + name + '">' + name + '</button>';
+  }).join('');
+
+  lipFinishEl.innerHTML = Object.keys(FINISHES).map(function (name) {
+    return '<button type="button" class="btn" data-finish="' + name + '">' + name + '</button>';
+  }).join('');
+
+  function syncSwatches() {
+    $$('.sw', eyeStylesEl).forEach(function (b) { b.classList.toggle('active', Number(b.dataset.i) === state.eyeStyle); });
+    $$('.sw', lipShadesEl).forEach(function (b) { b.classList.toggle('active', Number(b.dataset.i) === state.lipShade); });
+    $$('[data-var]', eyeVarEl).forEach(function (b) { b.classList.toggle('on', b.dataset.var === state.eyeVar); });
+    $$('[data-finish]', lipFinishEl).forEach(function (b) { b.classList.toggle('on', b.dataset.finish === state.lipFinish); });
+  }
+
+  eyeStylesEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.sw');
+    if (!b) return;
+    state.eyeStyle = Number(b.dataset.i);
+    syncSwatches();
+    schedule();
+  });
+
+  lipShadesEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.sw');
+    if (!b) return;
+    state.lipShade = Number(b.dataset.i);
+    syncSwatches();
+    schedule();
+  });
+
+  eyeVarEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-var]');
+    if (!b) return;
+    state.eyeVar = b.dataset.var;
+    syncSwatches();
+    schedule();
+  });
+
+  lipFinishEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-finish]');
+    if (!b) return;
+    state.lipFinish = b.dataset.finish;
+    syncSwatches();
+    schedule();
+  });
+
+  /* ---------------- steps ---------------- */
+  function syncStep() {
+    $$('.step').forEach(function (b) { b.classList.toggle('active', b.dataset.step === state.step); });
+    $$('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== state.step; });
+    $('#fitCard').hidden = state.step === 'export';
+  }
+
+  $$('.step').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.step = btn.dataset.step;
+      syncStep();
+    });
+  });
+
+  /* ---------------- toggles ---------------- */
+  var skinToggle = $('#skinToggle');
+  var eyeToggle = $('#eyeToggle');
+  var lipToggle = $('#lipToggle');
+
+  function syncToggles() {
+    skinToggle.textContent = state.skinOn ? 'Skin On' : 'Skin Off';
+    skinToggle.classList.toggle('on', state.skinOn);
+    eyeToggle.textContent = state.eyeOn ? 'Makeup On' : 'Makeup Off';
+    eyeToggle.classList.toggle('on', state.eyeOn);
+    lipToggle.textContent = state.lipOn ? 'Makeup On' : 'Makeup Off';
+    lipToggle.classList.toggle('on', state.lipOn);
+  }
+
+  skinToggle.addEventListener('click', function () {
+    state.skinOn = !state.skinOn;
+    syncToggles();
+    schedule();
+  });
+
+  eyeToggle.addEventListener('click', function () {
+    state.eyeOn = !state.eyeOn;
+    syncToggles();
+    schedule();
+  });
+
+  lipToggle.addEventListener('click', function () {
+    state.lipOn = !state.lipOn;
+    syncToggles();
+    schedule();
+  });
+
+  /* ---------------- skin upload ---------------- */
+  var skinFile = $('#skinFile');
+  $('#loadSkinBtn').addEventListener('click', function () { skinFile.click(); });
+  skinFile.addEventListener('change', function () {
+    var file = skinFile.files && skinFile.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        state.customSkin = img;
+        state.skinOn = true;
+        lipMask = null;
+        syncToggles();
+        schedule();
+        toast('Skin UV loaded');
+      };
+      img.onerror = function () { toast('That file is not an image'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    skinFile.value = '';
+  });
+  $('#builtInBtn').addEventListener('click', function () {
+    state.customSkin = null;
+    state.skinOn = true;
+    lipMask = null;
+    syncToggles();
+    schedule();
+    toast('EvoX UV restored');
+  });
+
+  /* ---------------- fit sliders ---------------- */
+  var FIT = [
+    { id: 'rOpacity', key: 'opacity', label: 'vOpacity', suffix: '%' },
+    { id: 'rScale', key: 'scale', label: 'vScale', suffix: '%' },
+    { id: 'rX', key: 'x', label: 'vX', suffix: ' px' },
+    { id: 'rY', key: 'y', label: 'vY', suffix: ' px' },
+    { id: 'rHue', key: 'hue', label: 'vHue', suffix: '°' }
+  ];
+
+  function syncFit() {
+    FIT.forEach(function (f) {
+      document.getElementById(f.id).value = state.fit[f.key];
+      document.getElementById(f.label).textContent = state.fit[f.key] + f.suffix;
+    });
+  }
+
+  FIT.forEach(function (f) {
+    document.getElementById(f.id).addEventListener('input', function (e) {
+      state.fit[f.key] = Number(e.target.value);
+      document.getElementById(f.label).textContent = state.fit[f.key] + f.suffix;
+      schedule();
+    });
+  });
+
+  $('#resetFit').addEventListener('click', function () {
+    state.fit = { opacity: 100, scale: 100, x: 0, y: 0, hue: 0 };
+    syncFit();
+    schedule();
+    toast('Layer fit reset');
+  });
+
+  /* ---------------- zoom & pan ---------------- */
+  function applyTransform() {
+    inner.style.transform = 'translate(' + state.panX + 'px,' + state.panY + 'px) scale(' + state.zoom + ')';
+    $('#zoomLabel').textContent = 'Zoom: ' + Math.round(state.zoom * 100) + '%';
+  }
+  function setZoom(z) { state.zoom = clamp(z, 0.25, 3); applyTransform(); }
+
+  $('#zoomIn').addEventListener('click', function () { setZoom(state.zoom + 0.15); });
+  $('#zoomOut').addEventListener('click', function () { setZoom(state.zoom - 0.15); });
+  $('#resetView').addEventListener('click', function () {
+    state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform();
+  });
+
+  var dragging = false, startX = 0, startY = 0, panX0 = 0, panY0 = 0;
+
+  frame.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    panX0 = state.panX;
+    panY0 = state.panY;
+    frame.classList.add('grabbing');
+    if (frame.setPointerCapture) frame.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    state.panX = panX0 + (e.clientX - startX);
+    state.panY = panY0 + (e.clientY - startY);
+    applyTransform();
+  });
+  window.addEventListener('pointerup', function () {
+    dragging = false;
+    frame.classList.remove('grabbing');
+  });
+  frame.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    setZoom(state.zoom + (e.deltaY < 0 ? 0.08 : -0.08));
+  }, { passive: false });
+
+  /* ---------------- hold to view base skin ---------------- */
+  var holdBtn = $('#holdSkin');
+  function holdOn(e) {
+    if (e) e.preventDefault();
+    state.hold = true;
+    holdBtn.classList.add('active');
+    schedule();
+  }
+  function holdOff() {
+    if (!state.hold) return;
+    state.hold = false;
+    holdBtn.classList.remove('active');
+    schedule();
+  }
+  holdBtn.addEventListener('pointerdown', holdOn);
+  holdBtn.addEventListener('pointerup', holdOff);
+  holdBtn.addEventListener('pointerleave', holdOff);
+  holdBtn.addEventListener('pointercancel', holdOff);
+  holdBtn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') holdOn(e); });
+  holdBtn.addEventListener('keyup', holdOff);
+
+  /* ---------------- export panel ---------------- */
+  function syncRes() {
+    $$('#resBtns .btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.res) === state.res); });
+    $('#exportLabel').textContent = 'Export: ' + state.res + ' × ' + state.res + ' True Alpha';
+  }
+  $('#resBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-res]');
+    if (!b) return;
+    state.res = Number(b.dataset.res);
+    syncRes();
+  });
+  $('#exportAlpha').addEventListener('click', function () { exportPNG(false); });
+  $('#exportPreview').addEventListener('click', function () { exportPNG(true); });
+
+  /* ---------------- boot ---------------- */
+  syncToggles();
+  syncFit();
+  syncRes();
+  syncStep();
+  applyTransform();
+  syncSwatches();
+
+  Promise.all(Object.keys(SRC).map(function (k) {
+    return loadImg(SRC[k]).then(function (img) { IMG[k] = img; });
+  })).then(function () {
+    ready = true;
+    buildAll();
+    syncSwatches();
+    paint(vctx, BASE, { withSkin: true });
+  }).catch(function () {
+    ready = false;
+    toast('The makeup images could not load — check your connection');
+  });
+})();
+</script>
+</body>
+</html>
